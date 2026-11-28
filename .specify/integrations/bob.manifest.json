@@ -1,0 +1,16 @@
+{
+  "integration": "bob",
+  "version": "1.4.6.dev0",
+  "installed_at": "2026-11-28T13:28:21.326511+00:00",
+  "files": {
+    ".bob/skills/speckit-analyze/SKILL.md": "b0c7e2ca068b3680a2449d38ac07975c46e21b4ab0917851d9d525e79df78f4f",
+    ".bob/skills/speckit-clarify/SKILL.md": "1da629205a52b25724002e0e08d18e78de2e0de3a64aff52f9945cf850b15f06",
+    ".bob/skills/speckit-constitution/SKILL.md": "dd8880909cdd85a320cbf4e14147a8b7c40c078dd33732c162e749ea3bc95cca",
+    ".bob/skills/speckit-implement/SKILL.md": "23799a41d042502a1e90de6c676dfa3156e57157bc27da89ba827e9a315f8a37",
+    ".bob/skills/speckit-converge/SKILL.md": "d04bde522ceba7220ee75f80ea64569fb815f2981c85c6caa89ec1c7a9cb062b",
+    ".bob/skills/speckit-plan/SKILL.md": "fcd58aad215cc05566e1d1f0e36b4b1dd64563892a6389d092009e2f78cea85a",
+    ".bob/skills/speckit-checklist/SKILL.md": "31e0492fb5ff19eaf739a1626d52dedf7b155803f5a9b4715baacda968035b65",
+    ".bob/skills/speckit-specify/SKILL.md": "42f8a6750963a7e86302c1bbea39f5ada90045b545667bd7c85aa89ccf402351",
+    ".bob/skills/speckit-tasks/SKILL.md": "1f805525276e5454af9f9541245f9c47cadb69e36e304667f84bd84631a7b6f3"
+  }
+}

@@ -59,9 +59,10 @@ Rationale: deadline and ground-truth assertions are only exact if the environmen
 
 ## Technology & Security Constraints
 
-- Stack: TypeScript on Node.js, Next.js 15 with IBM Carbon Design System, PostgreSQL 15 with Prisma,
-  ICA Agentic Studio MCP servers, docker-compose bring-up with seed on first start, single monorepo
-  `clearview-complaints-swarm`. Deviations require a constitution amendment.
+- Stack: TypeScript on Node.js, Next.js 16 (approved version 16.4.6, latest stable) with IBM Carbon
+  Design System, PostgreSQL 15 with Prisma, ICA Agentic Studio MCP servers, docker-compose bring-up
+  with seed on first start, single monorepo `clearview-complaints-swarm`. Deviations require a
+  constitution amendment.
 - Packages MUST be the latest stable, actively maintained releases, with lock files committed and
   dependencies scanned for known vulnerabilities before use.
 - Secrets MUST come from environment variables or a vault, with an example env file only. A
@@ -104,4 +105,4 @@ PATCH for clarifications. All specs, plans and reviews MUST verify compliance, a
 that departs from these principles MUST be justified in the plan's complexity tracking. Runtime
 guidance for agents lives in `AGENTS.md`.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28
+**Version**: 1.1.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28

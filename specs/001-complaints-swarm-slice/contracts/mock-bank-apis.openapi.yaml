@@ -1,0 +1,214 @@
+openapi: 3.1.0
+info:
+  title: Clearview Mock Bank APIs
+  version: 1.0.0
+  description: >
+    Deterministic stand-ins for Temenos T24 (INT-01), FIS CAMS (INT-02), Salesforce FSC (INT-03) and Verint (INT-04).
+    Responses are a pure function of query parameters plus the fixed seed. Real adapters must meet these shapes, not the
+    reverse. Bound to 127.0.0.1; static bearer token from env.
+    Fault injection: header `X-Mock-Fault: unavailable | empty | timeout` (honoured only when MOCK_FAULTS_ENABLED=true).
+    Latency: `MOCK_LATENCY_MIN_MS` / `MOCK_LATENCY_MAX_MS` (default 50 / 400; 0 / 0 in unit tests).
+    Time-bound behaviour reads `X-As-Of` (pipeline clock), never the system clock.
+servers:
+  - url: http://127.0.0.1:4101
+    description: T24
+  - url: http://127.0.0.1:4102
+    description: CAMS
+  - url: http://127.0.0.1:4103
+    description: Salesforce FSC
+  - url: http://127.0.0.1:4104
+    description: Verint
+security:
+  - bearerAuth: []
+paths:
+  /accounts:
+    get:
+      operationId: t24Accounts
+      x-server: T24
+      parameters:
+        - { name: customer_id, in: query, required: true, schema: { type: string, maxLength: 64 } }
+      responses:
+        "200":
+          description: Accounts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [accounts]
+                properties:
+                  accounts:
+                    type: array
+                    items:
+                      type: object
+                      required: [account_id, customer_id, product, balance, currency, overdraft_limit, overdraft_status, opened_at]
+                      properties:
+                        account_id: { type: string }
+                        customer_id: { type: string }
+                        product: { type: string, enum: [CURRENT_ACCOUNT, SAVINGS, MORTGAGE, CREDIT_CARD] }
+                        balance: { type: string, pattern: '^-?\d+\.\d{2}$' }
+                        currency: { type: string, enum: [GBP] }
+                        overdraft_limit: { type: string, pattern: '^\d+\.\d{2}$' }
+                        overdraft_status: { type: string, enum: [NONE, IN_OVERDRAFT, OVER_LIMIT] }
+                        opened_at: { type: string, format: date-time }
+        "503": { description: Source unavailable (fault injection) }
+  /transactions:
+    get:
+      operationId: t24Transactions
+      x-server: T24
+      description: Serves only the 90 days up to `X-As-Of`. Older ranges are truncated and `window_limited` is true.
+      parameters:
+        - { name: account_id, in: query, required: true, schema: { type: string, maxLength: 64 } }
+        - { name: from, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: X-As-Of, in: header, required: true, schema: { type: string, format: date-time } }
+      responses:
+        "200":
+          description: Transactions
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [transactions, window_limited]
+                properties:
+                  window_limited: { type: boolean }
+                  transactions:
+                    type: array
+                    items:
+                      type: object
+                      required: [txn_id, account_id, posted_at, amount, type, description]
+                      properties:
+                        txn_id: { type: string }
+                        account_id: { type: string }
+                        posted_at: { type: string, format: date-time }
+                        amount: { type: string, pattern: '^-?\d+\.\d{2}$', description: Negative is a debit }
+                        type: { type: string, enum: [FEE, CARD, ATM, TRANSFER, INTEREST, REFUND] }
+                        description: { type: string }
+                        fee_ledger_ref: { type: string }
+        "503": { description: Source unavailable }
+  /cards:
+    get:
+      operationId: camsCards
+      x-server: CAMS
+      parameters:
+        - { name: customer_id, in: query, required: true, schema: { type: string, maxLength: 64 } }
+      responses:
+        "200":
+          description: Cards with authorisations, ATM logs and chargebacks
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [cards]
+                properties:
+                  cards:
+                    type: array
+                    items:
+                      type: object
+                      required: [card_id, customer_id, status, authorisations, atm_logs, chargebacks]
+                      properties:
+                        card_id: { type: string }
+                        customer_id: { type: string }
+                        status: { type: string }
+                        authorisations:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              auth_id: { type: string }
+                              merchant_id: { type: string }
+                              merchant_name: { type: string }
+                              amount: { type: string }
+                              authorised_at: { type: string, format: date-time }
+                              status: { type: string }
+                        atm_logs:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              log_id: { type: string }
+                              atm_id: { type: string }
+                              requested_amount: { type: string }
+                              dispensed_amount: { type: string }
+                              occurred_at: { type: string, format: date-time }
+                              fault_code: { type: string }
+                        chargebacks:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              chargeback_id: { type: string }
+                              merchant_id: { type: string }
+                              amount: { type: string }
+                              status: { type: string }
+                              opened_at: { type: string, format: date-time }
+        "503": { description: Source unavailable }
+  /customers:
+    get:
+      operationId: fscCustomer
+      x-server: SALESFORCE_FSC
+      parameters:
+        - { name: customer_id, in: query, required: true, schema: { type: string, maxLength: 64 } }
+      responses:
+        "200":
+          description: Customer record
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [customer_id, kyc_tier, tier, vulnerability_flags, prior_cases, interaction_logs, preferred_channel]
+                properties:
+                  customer_id: { type: string }
+                  kyc_tier: { type: string }
+                  tier: { type: string, enum: [STANDARD, PREMIER, WEALTH, SME] }
+                  vulnerability_flags:
+                    type: array
+                    items: { type: string, pattern: '^VULN-(0[1-9]|1[0-3])$' }
+                  prior_cases:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        case_id: { type: string }
+                        received_at: { type: string, format: date-time }
+                        issue_category: { type: string }
+                        outcome: { type: string }
+                  interaction_logs:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        interaction_id: { type: string }
+                        channel: { type: string }
+                        occurred_at: { type: string, format: date-time }
+                        summary: { type: string }
+                  preferred_channel: { type: string }
+        "503": { description: Source unavailable }
+  /transcripts:
+    get:
+      operationId: verintTranscripts
+      x-server: VERINT
+      description: Endpoint is user-decided; no real Verint API is documented.
+      parameters:
+        - { name: transcript_ref, in: query, schema: { type: string } }
+        - { name: customer_id, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Transcript
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [transcript_ref, customer_id, call_started_at, duration_s, speech_to_text, asr_confidence, recording_ref]
+                properties:
+                  transcript_ref: { type: string }
+                  customer_id: { type: string }
+                  call_started_at: { type: string, format: date-time }
+                  duration_s: { type: integer }
+                  speech_to_text: { type: string }
+                  asr_confidence: { type: number, minimum: 0, maximum: 1 }
+                  recording_ref: { type: string }
+        "404": { description: No transcript (recorded as EMPTY) }
+        "503": { description: Source unavailable }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }

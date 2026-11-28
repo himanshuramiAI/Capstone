@@ -1,0 +1,499 @@
+openapi: 3.1.0
+info:
+  title: Clearview Complaints Backend API
+  version: 1.0.0
+  description: >
+    Backend for the Monitoring Workbench and intake. Bound to 127.0.0.1. All routes except
+    `/v1/auth/dev-token` and `/healthz` require a bearer JWT. `/v1/auth/dev-token` exists only when
+    DEV_AUTH_ENABLED=true and is not production identity. Authority is enforced server-side on every
+    state-changing route. Errors are generic: `{ "error": "<CODE>" }`.
+servers:
+  - url: http://127.0.0.1:4000
+security:
+  - bearerAuth: []
+paths:
+  /healthz:
+    get:
+      security: []
+      operationId: health
+      responses:
+        "200": { description: OK }
+  /v1/auth/dev-token:
+    post:
+      security: []
+      operationId: issueDevToken
+      description: Development role selector. Disabled unless DEV_AUTH_ENABLED=true.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              additionalProperties: false
+              properties:
+                role: { $ref: "#/components/schemas/Authority" }
+      responses:
+        "200":
+          description: Signed token, 8 hour expiry
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token, role, reviewer_id, expires_at]
+                properties:
+                  token: { type: string }
+                  role: { $ref: "#/components/schemas/Authority" }
+                  reviewer_id: { type: string, description: Synthetic id }
+                  expires_at: { type: string, format: date-time }
+        "404": { $ref: "#/components/responses/Error" }
+  /v1/complaints:
+    post:
+      operationId: submitComplaint
+      description: Intake. Returns immediately; the pipeline runs asynchronously.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customer_id, channel, raw_text]
+              additionalProperties: false
+              properties:
+                customer_id: { type: string, maxLength: 64 }
+                channel: { $ref: "#/components/schemas/Channel" }
+                raw_text: { type: string, minLength: 1, maxLength: 10000 }
+                transcript_ref: { type: string, maxLength: 64 }
+                received_at: { type: string, format: date-time }
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [complaint_id, status]
+                properties:
+                  complaint_id: { type: string }
+                  status: { $ref: "#/components/schemas/CaseStatus" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+    get:
+      operationId: listComplaints
+      description: Server-side paginated, filterable list. Vulnerability marker codes are returned only as a flag plus FCA driver.
+      parameters:
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/CaseStatus" } }
+        - { name: priority, in: query, schema: { $ref: "#/components/schemas/Priority" } }
+        - { name: channel, in: query, schema: { $ref: "#/components/schemas/Channel" } }
+        - { name: sentiment_label, in: query, schema: { $ref: "#/components/schemas/Sentiment" } }
+        - { name: vulnerable, in: query, schema: { type: boolean } }
+        - { name: fca_driver, in: query, schema: { $ref: "#/components/schemas/FcaDriver" } }
+        - { name: q, in: query, description: Complaint id prefix, schema: { type: string, maxLength: 32 } }
+        - { name: sort, in: query, schema: { type: string, enum: [received_at, priority, sla_due_at, total_redress, composite_confidence] } }
+        - { name: order, in: query, schema: { type: string, enum: [asc, desc], default: desc } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: page_size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+      responses:
+        "200":
+          description: Page of complaints
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page, page_size, total]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/ComplaintSummary" }
+                  page: { type: integer }
+                  page_size: { type: integer }
+                  total: { type: integer }
+  /v1/complaints/{complaint_id}:
+    get:
+      operationId: getComplaint
+      description: Case detail. Triggers deadline re-evaluation (FR-032). Includes agent timeline and GateDecision.
+      parameters:
+        - { $ref: "#/components/parameters/ComplaintId" }
+      responses:
+        "200":
+          description: Case detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ComplaintDetail" }
+        "404": { $ref: "#/components/responses/Error" }
+  /v1/complaints/{complaint_id}/audit:
+    get:
+      operationId: getAuditTrail
+      parameters:
+        - { $ref: "#/components/parameters/ComplaintId" }
+        - { name: event_type, in: query, schema: { type: string } }
+        - { name: format, in: query, schema: { type: string, enum: [json, csv], default: json } }
+      responses:
+        "200":
+          description: Ordered events plus chain verification result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [events, verification]
+                properties:
+                  events:
+                    type: array
+                    items: { $ref: "#/components/schemas/AuditEvent" }
+                  verification: { $ref: "#/components/schemas/ChainVerification" }
+  /v1/summary:
+    get:
+      operationId: getSummary
+      description: Five KPI cards. Optional period filter for STP rate.
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+      responses:
+        "200":
+          description: KPI values
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [total_active_cases, in_flight_pipeline, p1_breach_risk, avg_redress_payout, stp_rate_percent]
+                properties:
+                  total_active_cases: { type: integer }
+                  in_flight_pipeline: { type: integer }
+                  p1_breach_risk:
+                    type: object
+                    required: [near_breach, overdue]
+                    properties:
+                      near_breach: { type: integer }
+                      overdue: { type: integer }
+                  avg_redress_payout:
+                    type: object
+                    required: [amount, count]
+                    properties:
+                      amount: { type: string, pattern: '^\d+\.\d{2}$' }
+                      count: { type: integer }
+                  stp_rate_percent: { type: string, pattern: '^\d+(\.\d)?$' }
+  /v1/reviews/{complaint_id}/approve:
+    post:
+      operationId: approveAndDispatch
+      description: Requires role >= required_authority. Letter must pass C1, C3, C8. 403 with required authority on refusal; refusal is audited.
+      parameters:
+        - { $ref: "#/components/parameters/ComplaintId" }
+      responses:
+        "200":
+          description: Dispatched
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ComplaintDetail" }
+        "403":
+          description: Role below required authority
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error, required_authority]
+                properties:
+                  error: { type: string, enum: [INSUFFICIENT_AUTHORITY] }
+                  required_authority: { $ref: "#/components/schemas/Authority" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /v1/reviews/{complaint_id}/override:
+    post:
+      operationId: overrideRedress
+      parameters:
+        - { $ref: "#/components/parameters/ComplaintId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [di_band, direct_loss, justification_note]
+              additionalProperties: false
+              properties:
+                di_band: { $ref: "#/components/schemas/DiBand" }
+                direct_loss: { $ref: "#/components/schemas/Money" }
+                interest_amount: { $ref: "#/components/schemas/Money" }
+                justification_note: { type: string, minLength: 20, maxLength: 2000 }
+      responses:
+        "200":
+          description: Recomputed decision, required authority and letter breakdown
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ComplaintDetail" }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /v1/reviews/{complaint_id}/override/preview:
+    post:
+      operationId: previewOverride
+      description: Returns the resulting total and required_authority without persisting, so the UI can show it before submit.
+      parameters:
+        - { $ref: "#/components/parameters/ComplaintId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [di_band, direct_loss]
+              additionalProperties: false
+              properties:
+                di_band: { $ref: "#/components/schemas/DiBand" }
+                direct_loss: { $ref: "#/components/schemas/Money" }
+                interest_amount: { $ref: "#/components/schemas/Money" }
+      responses:
+        "200":
+          description: Preview
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [total_redress, required_authority]
+                properties:
+                  total_redress: { $ref: "#/components/schemas/Money" }
+                  required_authority: { $ref: "#/components/schemas/Authority" }
+  /v1/reviews/{complaint_id}/letter:
+    put:
+      operationId: editLetter
+      description: Creates a new letter version, re-runs the BR-09 checklist, audits the text diff.
+      parameters:
+        - { $ref: "#/components/parameters/ComplaintId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              additionalProperties: false
+              properties:
+                body: { type: string, minLength: 1, maxLength: 20000 }
+      responses:
+        "200":
+          description: New version with checklist results
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Letter" }
+  /v1/reviews/{complaint_id}/retriage:
+    post:
+      operationId: requestRetriage
+      parameters:
+        - { $ref: "#/components/parameters/ComplaintId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [retriage_hint]
+              additionalProperties: false
+              properties:
+                retriage_hint: { type: string, minLength: 1, maxLength: 2000 }
+      responses:
+        "202": { description: Re-run started from AGT-01 }
+        "409":
+          description: Limit of two re-triages reached; escalation required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: { type: string, enum: [RETRIAGE_LIMIT_REACHED] }
+  /v1/reviews/{complaint_id}/escalate:
+    post:
+      operationId: escalateToInvestigations
+      parameters:
+        - { $ref: "#/components/parameters/ComplaintId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              additionalProperties: false
+              properties:
+                reason: { type: string, minLength: 1, maxLength: 2000 }
+      responses:
+        "200":
+          description: Case is ESCALATED (terminal)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ComplaintDetail" }
+  /v1/batch/run:
+    post:
+      operationId: runBatch
+      description: Processes seeded RECEIVED complaints. Requires MANAGER or above.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                limit: { type: integer, minimum: 1, maximum: 300 }
+                concurrency: { type: integer, minimum: 1, maximum: 8, default: 4 }
+      responses:
+        "202":
+          description: Batch started
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  batch_id: { type: string }
+                  queued: { type: integer }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    ComplaintId:
+      name: complaint_id
+      in: path
+      required: true
+      schema: { type: string, maxLength: 64, pattern: '^[A-Za-z0-9_-]+$' }
+  responses:
+    Error:
+      description: Generic error
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error: { type: string }
+  schemas:
+    Money: { type: string, pattern: '^\d+\.\d{2}$', description: Decimal pounds }
+    Channel: { type: string, enum: [CALL_CENTRE, BRANCH, MOBILE_APP, EMAIL, SOCIAL_MEDIA] }
+    Priority: { type: string, enum: [P1, P2, P3] }
+    Sentiment: { type: string, enum: [NEGATIVE, NEUTRAL, POSITIVE] }
+    FcaDriver: { type: string, enum: [HEALTH, LIFE_EVENTS, RESILIENCE, CAPABILITY] }
+    Authority: { type: string, enum: [ANALYST, TEAM_LEAD, MANAGER, INTERNAL_OMBUDSMAN] }
+    DiBand: { type: string, enum: [NONE, MINOR, MODERATE, SEVERE] }
+    Route: { type: string, enum: [STP, HITL] }
+    CaseStatus:
+      type: string
+      enum: [RECEIVED, TRIAGED, EVIDENCED, POLICY_ASSESSED, DRAFTED, GATE_EVALUATED, STP_APPROVED, HITL_PENDING, IN_REVIEW, HUMAN_APPROVED, DISPATCHED, RETRIAGE_REQUESTED, ESCALATED, PIPELINE_FAILED]
+    GateReason:
+      type: string
+      enum: [LOW_CONFIDENCE, REDRESS_OVER_150, VULNERABILITY, LEGAL_THREAT, DEADLINE_ALERT, NOT_UPHELD_REVIEW, AGENT_FAILURE, AUDIT_FAILURE, DISPATCH_FAILED, LETTER_COMPLIANCE_FAIL]
+    ComplaintSummary:
+      type: object
+      required: [complaint_id, received_at, channel, status, vulnerable, deadline_alert, legal_threat]
+      properties:
+        complaint_id: { type: string }
+        received_at: { type: string, format: date-time }
+        channel: { $ref: "#/components/schemas/Channel" }
+        issue_category: { type: string }
+        priority: { $ref: "#/components/schemas/Priority" }
+        status: { $ref: "#/components/schemas/CaseStatus" }
+        sentiment_label: { $ref: "#/components/schemas/Sentiment" }
+        vulnerable: { type: boolean }
+        fca_drivers:
+          type: array
+          items: { $ref: "#/components/schemas/FcaDriver" }
+        total_redress: { $ref: "#/components/schemas/Money" }
+        route: { $ref: "#/components/schemas/Route" }
+        required_authority: { $ref: "#/components/schemas/Authority" }
+        sla_remaining_seconds: { type: integer }
+        composite_confidence: { type: string, pattern: '^[01]\.\d{4}$' }
+        deadline_alert: { type: boolean }
+        legal_threat: { type: boolean }
+    AgentStep:
+      type: object
+      required: [agent_id, status]
+      properties:
+        agent_id: { type: string, enum: [AGT-01, AGT-02, AGT-03, AGT-04, ORC-01] }
+        status: { type: string, enum: [PENDING, RUNNING, DONE, FAILED] }
+        latency_ms: { type: integer }
+        confidence: { type: string }
+        model_id: { type: string }
+        retry_count: { type: integer }
+    GateCondition:
+      type: object
+      required: [id, passed]
+      properties:
+        id: { type: string, enum: [G1, G2, G3, G4, G5, G6, G7, G8] }
+        passed: { type: boolean }
+        reason: { $ref: "#/components/schemas/GateReason" }
+    GateDecision:
+      type: object
+      required: [route, gate_reasons, components, composite_confidence, total_redress, conditions]
+      properties:
+        route: { $ref: "#/components/schemas/Route" }
+        gate_reasons:
+          type: array
+          items: { $ref: "#/components/schemas/GateReason" }
+        components:
+          type: object
+          properties:
+            triage_confidence: { type: string }
+            evidence_completeness: { type: string }
+            policy_confidence: { type: string }
+            draft_compliance_score: { type: string }
+        composite_confidence: { type: string }
+        total_redress: { $ref: "#/components/schemas/Money" }
+        conditions:
+          type: array
+          items: { $ref: "#/components/schemas/GateCondition" }
+        evaluated_at: { type: string, format: date-time }
+    Letter:
+      type: object
+      required: [letter_id, version, letter_type, body, compliance_checks, draft_compliance_score]
+      properties:
+        letter_id: { type: string }
+        version: { type: integer }
+        letter_type: { type: string, enum: [SRC, FINAL_RESPONSE] }
+        subject: { type: string }
+        body: { type: string }
+        author: { type: string }
+        draft_compliance_score: { type: string }
+        compliance_checks:
+          type: array
+          items:
+            type: object
+            required: [check_id, passed]
+            properties:
+              check_id: { type: string, enum: [C1, C2, C3, C4, C5, C6, C7, C8] }
+              passed: { type: boolean }
+              detail: { type: string }
+    ComplaintDetail:
+      allOf:
+        - $ref: "#/components/schemas/ComplaintSummary"
+        - type: object
+          properties:
+            agent_timeline:
+              type: array
+              items: { $ref: "#/components/schemas/AgentStep" }
+            pipeline_elapsed_ms: { type: integer }
+            gate: { $ref: "#/components/schemas/GateDecision" }
+            guardrails:
+              type: array
+              description: Non-dismissible; derived from case state on every read
+              items: { type: string, enum: [VULNERABLE_CUSTOMER, LEGAL_THREAT, FCA_DEADLINE_UNDER_48H] }
+            evidence: { type: array, items: { type: object } }
+            policy: { type: object }
+            redress: { type: object }
+            letter: { $ref: "#/components/schemas/Letter" }
+            human_review: { type: object }
+            can_approve: { type: boolean, description: Convenience for the UI only; the server re-checks on every action }
+    AuditEvent:
+      type: object
+      required: [event_id, seq, event_type, actor_type, actor_id, occurred_at, hash]
+      properties:
+        event_id: { type: string }
+        seq: { type: integer, minimum: 1 }
+        event_type: { type: string }
+        actor_type: { type: string, enum: [AGENT, ORCHESTRATOR, SYSTEM, USER] }
+        actor_id: { type: string }
+        actor_role: { $ref: "#/components/schemas/Authority" }
+        payload: { type: object }
+        occurred_at: { type: string, format: date-time }
+        prev_hash: { type: string }
+        hash: { type: string }
+    ChainVerification:
+      type: object
+      required: [valid, events_checked]
+      properties:
+        valid: { type: boolean }
+        events_checked: { type: integer }
+        first_broken_seq: { type: integer }
