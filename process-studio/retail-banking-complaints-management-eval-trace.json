@@ -1,0 +1,67 @@
+{
+  "schema": "eval-trace/v1",
+  "skill": "eaef-blueprint-generator",
+  "artefact": "retail-banking-complaints-management.md",
+  "artefact_hash": "2f060e3e7d934c23",
+  "judge_model": "litellm:claude-opus-4-8",
+  "judge_freeform_fallbacks": 0,
+  "generation_model": null,
+  "pack_version": 1,
+  "warnings_in_score": false,
+  "score": 1.0,
+  "counts": {
+    "PASS": 2,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 1
+  },
+  "started_at": "2026-11-28T10:56:29.185409+00:00",
+  "duration_ms": 12211,
+  "results": [
+    {
+      "id": "no-hallucination",
+      "title": "No hallucinated or fabricated content",
+      "category": "accuracy",
+      "op": "hallucination",
+      "state": "SKIP",
+      "score": null,
+      "threshold": 0.2,
+      "weight": 1,
+      "severity": "error",
+      "higher_is_better": true,
+      "rubric_version": "v1",
+      "reason": "",
+      "error": "no source context available"
+    },
+    {
+      "id": "blueprint-consistency",
+      "title": "Internally consistent across phases and with the provided context",
+      "category": "accuracy",
+      "op": "g_eval",
+      "state": "PASS",
+      "score": 0.9,
+      "threshold": 0.7,
+      "weight": 1,
+      "severity": "error",
+      "higher_is_better": true,
+      "rubric_version": "v1",
+      "reason": "The blueprint shows exceptionally strong internal consistency across all six phases. The ATS1–ATS14 step register, AGN1–AGN4 agents, DPS1–DPS8 data products, and TOL1–TOL6 tools are referenced coherently throughout. Autonomy zones are consistent: ATS4 stays RED across Phase 1.3, 1.4, 3.6, 4.2, 5.2 and 5.3; ATS9/ATS12 remain AMBER; the 11 GREEN steps are listed identically in the zone map and the Wave 2 activation plan. The STP gate (≤£150, ≥90% confidence, non-vulnerable, no legal/systemic flag) is stated uniformly in ATS11, guardrails, behavioral evals, and activation. The approval authority matrix (Analyst ≤£50, Team Lead ≤£250, Manager ≤£1,000, Internal Ombudsman >£1,000) is repeated without contradiction, and precedent IDs (PREC-2025-0412 £60, PREC-2025-1189 £400, PREC-2026-0094 £245) map correctly to their authority tiers in the eval cases. The DISP 1.5/1.6 clocks, D&I bands (£25/£200/£500), and 8% interest formula are consistent everywhere. The blueprint also handles the known tension between the £50 Analyst limit and the £150 STP envelope by explicitly flagging it as a design item to confirm with Compliance, rather than leaving a silent contradiction. Unsupported numeric additions are transparently disclosed in the 'Assumed figures' footnote and marked as targets to confirm, which directly respects the 'no unsupported facts' criterion. Tool assignments align between the MCP register and agent definitions (e.g., TOL5 used by ATS10/11/13). Minor nitpicks: the GREEN zone percentage is stated as both 79% (table) and 78.6% (prose) — a trivial rounding presentation inconsistency — and AGN1's HITL for ATS5 sentiment is advisory-only which is handled correctly. These are negligible and do not amount to genuine contradictions. Overall alignment with all five evaluation steps is near-complete.",
+      "error": ""
+    },
+    {
+      "id": "domain-plausibility",
+      "title": "Domain plausibility and soundness (ungrounded, LLM knowledge)",
+      "category": "accuracy",
+      "op": "g_eval",
+      "state": "PASS",
+      "score": 0.9,
+      "threshold": 0.7,
+      "weight": 1,
+      "severity": "error",
+      "higher_is_better": true,
+      "rubric_version": "v1",
+      "reason": "The blueprint is highly coherent and domain-realistic for UK retail banking complaints. Process steps, roles, and autonomy/HITL choices are plausible: the deterministic-vs-LLM split is sensible (interpretation/judgement steps as AI, arithmetic/gating/retrieval as deterministic), the vulnerable-customer hard-stop as a RED zero-tolerance control is apt, and the four-agent sequential pipeline with a deterministic supervisor is internally consistent. Regulatory references are appropriate and accurately used: DISP 1.4.1R (investigation standard), DISP 1.5 Summary Resolution Communication (by close of business on the 3rd business day), DISP 1.6 Final Response within 8 weeks/56 calendar days, FCA FG21/1 vulnerability drivers (health, life events, resilience, capability), Consumer Duty/PRIN 2A, 8% p.a. simple interest on redress, and FOS referral rights/6-month window — all consistent with real FCA practice. Metrics and targets are mostly reasonable (reliability tiers, latency budgets, retention periods exceeding the DISP record-keeping minimum, append-only WORM audit trails, OAuth2/mTLS integration patterns). Minor shortcomings prevent a perfect score: the headline target statement is internally muddled ('under 2 minutes... down from 7-10 days... 30-50% cycle-time reduction and a 2x cost saving') — a 7–10 day to 2-minute machine-processing claim is far more than a 30-50% reduction, so the mixed framing is slightly contradictory even if later caveated; and the 100% vulnerability recall target is aspirational/implausible as an absolute operational guarantee rather than a gate, though the design sensibly treats any miss as a blocking defect. The DISP 1.10 record-keeping reference and 3-year minimum are broadly correct. Overall the plan is thorough, standards-appropriate, and free of obvious fabrication, with only small internal-consistency and plausibility nits.",
+      "error": ""
+    }
+  ]
+}

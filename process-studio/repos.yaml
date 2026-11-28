@@ -1,0 +1,8 @@
+schema: appkit-repos-v1
+topology: mono
+repositories:
+  - name: clearview-complaints-swarm
+    role: application
+    workspace_path: repos/clearview-complaints-swarm
+    source: greenfield
+    description: Single monorepo holding the Monitoring Workbench web app, backend orchestrator, four-agent swarm, MCP tool layer, mock bank integrations, and PostgreSQL schema and seed data for the Clearview complaints handling swarm.

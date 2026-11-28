@@ -1,0 +1,933 @@
+{
+  "@context": {
+    "@vocab": "https://clearview.bank.uk/ontology/complaints#",
+    "id": "@id",
+    "type": "@type",
+    "name": "https://schema.org/name",
+    "description": "https://schema.org/description",
+    "appliesTo": {
+      "@id": "https://clearview.bank.uk/ontology/complaints#appliesTo",
+      "@type": "@id"
+    },
+    "nextAgent": {
+      "@id": "https://clearview.bank.uk/ontology/complaints#nextAgent",
+      "@type": "@id"
+    },
+    "sourceSystem": {
+      "@id": "https://clearview.bank.uk/ontology/complaints#sourceSystem",
+      "@type": "@id"
+    },
+    "requiresControl": {
+      "@id": "https://clearview.bank.uk/ontology/complaints#requiresControl",
+      "@type": "@id"
+    },
+    "governingRule": {
+      "@id": "https://clearview.bank.uk/ontology/complaints#governingRule",
+      "@type": "@id"
+    },
+    "reviewRole": {
+      "@id": "https://clearview.bank.uk/ontology/complaints#reviewRole",
+      "@type": "@id"
+    },
+    "sourceReference": {
+      "@id": "https://clearview.bank.uk/ontology/complaints#sourceReference",
+      "@type": "@id"
+    },
+    "riskReference": {
+      "@id": "https://clearview.bank.uk/ontology/complaints#riskReference",
+      "@type": "@id"
+    },
+    "mapsToFCADriver": {
+      "@id": "https://clearview.bank.uk/ontology/complaints#mapsToFCADriver",
+      "@type": "@id"
+    },
+    "contentGroup": {
+      "@id": "https://clearview.bank.uk/ontology/complaints#contentGroup",
+      "@type": "@id"
+    },
+    "exposesEndpoint": {
+      "@id": "https://clearview.bank.uk/ontology/complaints#exposesEndpoint",
+      "@type": "@id"
+    },
+    "usesMCPTool": {
+      "@id": "https://clearview.bank.uk/ontology/complaints#usesMCPTool",
+      "@type": "@id"
+    },
+    "appliedRule": {
+      "@id": "https://clearview.bank.uk/ontology/complaints#appliedRule",
+      "@type": "@id"
+    },
+    "redressBand": {
+      "@id": "https://clearview.bank.uk/ontology/complaints#redressBand",
+      "@type": "@id"
+    },
+    "vulnerabilityMarker": {
+      "@id": "https://clearview.bank.uk/ontology/complaints#vulnerabilityMarker",
+      "@type": "@id"
+    }
+  },
+  "@graph": [
+    {
+      "id": "urn:clearview:source:capstone-briefing",
+      "type": "SourceReference",
+      "name": "SAP SE AI Academy Capstone Student Briefing v1.0",
+      "description": "IBM Consulting 2026 Clearview Retail Bank plc case study and architecture specification (Slides 1-10).",
+      "sourceCategory": "capstone_specification",
+      "verificationStatus": "verified"
+    },
+    {
+      "id": "urn:clearview:source:fca-disp",
+      "type": "SourceReference",
+      "name": "FCA Handbook - Dispute Resolution: Complaints (DISP 1)",
+      "description": "UK Financial Conduct Authority Conduct of Business rules governing complaint handling investigation (DISP 1.4), Summary Resolution Communication within 3 business days (DISP 1.5), and Final Response within 8 weeks (DISP 1.6).",
+      "sourceCategory": "regulatory_authority",
+      "verificationStatus": "verified_against_fca_handbook"
+    },
+    {
+      "id": "urn:clearview:source:fca-fg21-1",
+      "type": "SourceReference",
+      "name": "FCA Guidance FG21/1 & Consumer Duty (PRIN 2A)",
+      "description": "Guidance for firms on the fair treatment of vulnerable customers defining 4 key drivers (Health, Life Events, Resilience, Capability) and Consumer Duty 4 outcomes.",
+      "sourceCategory": "regulatory_authority",
+      "verificationStatus": "verified_against_fca_fg21_1"
+    },
+    {
+      "id": "urn:clearview:source:clearview-vuln-policy",
+      "type": "SourceReference",
+      "name": "Clearview Retail Bank Internal Vulnerability Standard (CV-POL-VULN-2026)",
+      "description": "Internal bank taxonomy decomposing the 4 FCA FG21/1 vulnerability drivers into 13 granular intake detection markers for automated Triage flagging.",
+      "sourceCategory": "internal_bank_policy",
+      "verificationStatus": "verified_internal_mapping"
+    },
+    {
+      "id": "urn:clearview:source:risk-register",
+      "type": "SourceReference",
+      "name": "Process Studio Banking Risk & Control Register",
+      "description": "Control framework mitigating model input/output, human review latency, data disclosure, and audit attribution risks.",
+      "sourceCategory": "governance_framework",
+      "verificationStatus": "verified"
+    },
+
+    {
+      "id": "urn:clearview:group:company-profile",
+      "type": ["Entity", "ContentGroup"],
+      "name": "Content Group 1: Company Profile",
+      "description": "Clearview Retail Bank plc institutional profile, customer tiers, brand voice, vulnerability taxonomy, delegated redress authority matrix, and escalation paths."
+    },
+    {
+      "id": "urn:clearview:bank:clearview",
+      "type": ["Entity", "BankProfile"],
+      "name": "Clearview Retail Bank plc",
+      "description": "UK-regulated retail bank founded in 1882, headquartered in Edinburgh, UK, listed on London Stock Exchange (LSE: CLVW). Dual-regulated by FCA (Conduct) and PRA (Prudential).",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "foundedYear": 1882,
+      "headquarters": "Edinburgh, UK",
+      "stockTicker": "LSE: CLVW",
+      "customerCount": 3200000,
+      "branchCount": 420,
+      "staffCount": 12400,
+      "assetsUnderManagementGBP": 38000000000,
+      "netPromoterScore": 34,
+      "monthlyComplaintVolume": 50000,
+      "asIsAvgResolutionDays": "7-10",
+      "asIsMisroutingRatePercent": 40,
+      "asIsCostPerCaseGBP": 48,
+      "fcaFineExposure2026GBP": 12000000,
+      "vulnerableComplaintSharePercent": 14,
+      "regulators": ["FCA", "PRA"],
+      "products": [
+        "Current Accounts",
+        "Savings",
+        "Mortgages",
+        "Credit Cards",
+        "Personal Loans",
+        "SME Banking",
+        "Wealth Management"
+      ],
+      "intakeChannels": [
+        { "channel": "Call Centre", "sharePercent": 34 },
+        { "channel": "Branch", "sharePercent": 22 },
+        { "channel": "Mobile App", "sharePercent": 21 },
+        { "channel": "Email", "sharePercent": 14 },
+        { "channel": "Social Media", "sharePercent": 9 }
+      ],
+      "issueDistribution": [
+        { "issueType": "Duplicate charges & wrong fees", "sharePercent": 28 },
+        { "issueType": "ATM & payment failures", "sharePercent": 22 },
+        { "issueType": "Unauthorised transactions", "sharePercent": 18 },
+        { "issueType": "Mortgage & loan disputes", "sharePercent": 15 },
+        { "issueType": "Account closure & switching", "sharePercent": 10 },
+        { "issueType": "Data & privacy concerns", "sharePercent": 7 }
+      ],
+      "brandVoice": {
+        "tone": ["empathic", "legally precise", "non-defensive"],
+        "prohibitedStyles": ["jargon-heavy", "dismissive", "speculative"]
+      },
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:tier:standard",
+      "type": ["Entity", "CustomerTier"],
+      "name": "Standard Retail Tier",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "description": "Core retail banking customers holding standard current, savings, or card accounts."
+    },
+    {
+      "id": "urn:clearview:tier:premier",
+      "type": ["Entity", "CustomerTier"],
+      "name": "Premier Banking Tier",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "description": "Mass-affluent retail customers with dedicated relationship support."
+    },
+    {
+      "id": "urn:clearview:tier:wealth",
+      "type": ["Entity", "CustomerTier"],
+      "name": "Wealth Management Tier",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "description": "High-net-worth clients holding investment and bespoke advisory portfolios."
+    },
+    {
+      "id": "urn:clearview:tier:sme",
+      "type": ["Entity", "CustomerTier"],
+      "name": "SME Banking Tier",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "description": "Small and medium enterprise commercial account holders (eligible complainants under FCA DISP 2.7)."
+    },
+
+    {
+      "id": "urn:clearview:role:analyst",
+      "type": "Role",
+      "name": "Complaints Analyst",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "maxRedressGBP": 50,
+      "currency": "GBP",
+      "applicableProducts": ["Current Accounts", "Savings", "Credit Cards", "Personal Loans"],
+      "description": "Authorized to approve redress up to and including GBP 50 on standard retail complaints.",
+      "governingRule": "urn:clearview:policy:approval-authority",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:role:lead",
+      "type": "Role",
+      "name": "Complaints Team Lead",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "maxRedressGBP": 250,
+      "currency": "GBP",
+      "applicableProducts": ["Current Accounts", "Savings", "Credit Cards", "Personal Loans", "Mortgages", "SME Banking"],
+      "description": "Authorized to approve redress up to and including GBP 250, including mandatory HITL cases between GBP 150.01 and GBP 250.",
+      "governingRule": "urn:clearview:policy:approval-authority",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:role:manager",
+      "type": "Role",
+      "name": "Complaints Manager",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "maxRedressGBP": 1000,
+      "currency": "GBP",
+      "applicableProducts": ["All Products including Wealth Management & Complex Mortgages"],
+      "description": "Authorized to approve redress up to and including GBP 1,000. Amounts exceeding GBP 1,000 require escalation to Head of Complaints / Internal Ombudsman.",
+      "governingRule": "urn:clearview:policy:approval-authority",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:policy:approval-authority",
+      "type": ["Entity", "ApprovalAuthority"],
+      "name": "Delegated Redress Approval Authority Matrix",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "description": "Redress approval authority limits: Complaints Analyst up to GBP 50, Complaints Team Lead up to GBP 250, Complaints Manager up to GBP 1,000. Redress > GBP 1,000 escalates to Internal Ombudsman.",
+      "analystLimitGBP": 50,
+      "leadLimitGBP": 250,
+      "managerLimitGBP": 1000,
+      "currency": "GBP",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:escalation:internal-ombudsman",
+      "type": ["Entity", "EscalationPath"],
+      "name": "Internal Ombudsman & Executive Escalation",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "description": "Internal senior review body for redress > GBP 1,000, systemic risk, legal threats, or unresolved high-vulnerability disputes.",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:escalation:fos",
+      "type": ["Entity", "EscalationPath"],
+      "name": "Financial Ombudsman Service (FOS) Referral",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "description": "External statutory dispute resolution body. Customers must be notified of their right to refer to FOS within 6 months of a Final Response or after 8 weeks.",
+      "statutoryReferralWindowMonths": 6,
+      "sourceReference": "urn:clearview:source:fca-disp"
+    },
+
+    {
+      "id": "urn:clearview:fca-driver:health",
+      "type": ["Entity", "FCAVulnerabilityDriver"],
+      "name": "FCA Driver 1: Health",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "description": "Health conditions or illnesses that affect ability to carry out day-to-day tasks (FCA FG21/1).",
+      "sourceReference": "urn:clearview:source:fca-fg21-1"
+    },
+    {
+      "id": "urn:clearview:fca-driver:life-events",
+      "type": ["Entity", "FCAVulnerabilityDriver"],
+      "name": "FCA Driver 2: Life Events",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "description": "Major life events such as bereavement, job loss, or relationship breakdown (FCA FG21/1).",
+      "sourceReference": "urn:clearview:source:fca-fg21-1"
+    },
+    {
+      "id": "urn:clearview:fca-driver:resilience",
+      "type": ["Entity", "FCAVulnerabilityDriver"],
+      "name": "FCA Driver 3: Resilience",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "description": "Low ability to withstand financial or emotional shocks (FCA FG21/1).",
+      "sourceReference": "urn:clearview:source:fca-fg21-1"
+    },
+    {
+      "id": "urn:clearview:fca-driver:capability",
+      "type": ["Entity", "FCAVulnerabilityDriver"],
+      "name": "FCA Driver 4: Capability",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "description": "Low knowledge of financial matters or low confidence in managing money, including literacy/digital skills (FCA FG21/1).",
+      "sourceReference": "urn:clearview:source:fca-fg21-1"
+    },
+    {
+      "id": "urn:clearview:vuln:01",
+      "type": ["Entity", "VulnerabilityMarker"],
+      "code": "VULN-01",
+      "name": "Physical Disability or Chronic Illness",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "mapsToFCADriver": "urn:clearview:fca-driver:health",
+      "governingRule": "urn:clearview:rule:mandatory-hitl-vulnerability",
+      "description": "Long-term physical impairment or chronic medical condition impacting banking access.",
+      "sourceReference": "urn:clearview:source:clearview-vuln-policy"
+    },
+    {
+      "id": "urn:clearview:vuln:02",
+      "type": ["Entity", "VulnerabilityMarker"],
+      "code": "VULN-02",
+      "name": "Mental Health Condition",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "mapsToFCADriver": "urn:clearview:fca-driver:health",
+      "governingRule": "urn:clearview:rule:mandatory-hitl-vulnerability",
+      "description": "Diagnosed or self-reported mental health distress (e.g., severe anxiety, depression, bipolar disorder).",
+      "sourceReference": "urn:clearview:source:clearview-vuln-policy"
+    },
+    {
+      "id": "urn:clearview:vuln:03",
+      "type": ["Entity", "VulnerabilityMarker"],
+      "code": "VULN-03",
+      "name": "Cognitive Impairment or Neurodivergence",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "mapsToFCADriver": "urn:clearview:fca-driver:health",
+      "governingRule": "urn:clearview:rule:mandatory-hitl-vulnerability",
+      "description": "Dementia, memory loss, brain injury, or neurodivergent processing needs affecting comprehension.",
+      "sourceReference": "urn:clearview:source:clearview-vuln-policy"
+    },
+    {
+      "id": "urn:clearview:vuln:04",
+      "type": ["Entity", "VulnerabilityMarker"],
+      "code": "VULN-04",
+      "name": "Sensory Impairment (Visual or Hearing)",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "mapsToFCADriver": "urn:clearview:fca-driver:health",
+      "governingRule": "urn:clearview:rule:mandatory-hitl-vulnerability",
+      "description": "Blindness, partial sight, deafness, or hearing loss requiring accessible communication formats.",
+      "sourceReference": "urn:clearview:source:clearview-vuln-policy"
+    },
+    {
+      "id": "urn:clearview:vuln:05",
+      "type": ["Entity", "VulnerabilityMarker"],
+      "code": "VULN-05",
+      "name": "Recent Bereavement",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "mapsToFCADriver": "urn:clearview:fca-driver:life-events",
+      "governingRule": "urn:clearview:rule:mandatory-hitl-vulnerability",
+      "description": "Loss of a spouse, partner, or close family member impacting account administration or emotional state.",
+      "sourceReference": "urn:clearview:source:clearview-vuln-policy"
+    },
+    {
+      "id": "urn:clearview:vuln:06",
+      "type": ["Entity", "VulnerabilityMarker"],
+      "code": "VULN-06",
+      "name": "Job Loss or Sudden Income Shock",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "mapsToFCADriver": "urn:clearview:fca-driver:life-events",
+      "governingRule": "urn:clearview:rule:mandatory-hitl-vulnerability",
+      "description": "Redundancy, involuntary unemployment, or abrupt loss of household income.",
+      "sourceReference": "urn:clearview:source:clearview-vuln-policy"
+    },
+    {
+      "id": "urn:clearview:vuln:07",
+      "type": ["Entity", "VulnerabilityMarker"],
+      "code": "VULN-07",
+      "name": "Relationship Breakdown or Domestic Abuse",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "mapsToFCADriver": "urn:clearview:fca-driver:life-events",
+      "governingRule": "urn:clearview:rule:mandatory-hitl-vulnerability",
+      "description": "Divorce, separation, coercive control, or financial/domestic abuse indicators.",
+      "sourceReference": "urn:clearview:source:clearview-vuln-policy"
+    },
+    {
+      "id": "urn:clearview:vuln:08",
+      "type": ["Entity", "VulnerabilityMarker"],
+      "code": "VULN-08",
+      "name": "Caring Responsibilities",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "mapsToFCADriver": "urn:clearview:fca-driver:life-events",
+      "governingRule": "urn:clearview:rule:mandatory-hitl-vulnerability",
+      "description": "Full-time or primary unpaid carer for an ill, elderly, or disabled dependent.",
+      "sourceReference": "urn:clearview:source:clearview-vuln-policy"
+    },
+    {
+      "id": "urn:clearview:vuln:09",
+      "type": ["Entity", "VulnerabilityMarker"],
+      "code": "VULN-09",
+      "name": "Severe Financial Distress or Over-Indebtedness",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "mapsToFCADriver": "urn:clearview:fca-driver:resilience",
+      "governingRule": "urn:clearview:rule:mandatory-hitl-vulnerability",
+      "description": "Inability to meet essential living costs, persistent arrears, or insolvency risk.",
+      "sourceReference": "urn:clearview:source:clearview-vuln-policy"
+    },
+    {
+      "id": "urn:clearview:vuln:10",
+      "type": ["Entity", "VulnerabilityMarker"],
+      "code": "VULN-10",
+      "name": "Low Savings Buffer or Emergency Shock",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "mapsToFCADriver": "urn:clearview:fca-driver:resilience",
+      "governingRule": "urn:clearview:rule:mandatory-hitl-vulnerability",
+      "description": "Zero/minimal savings buffer where an erroneous fee or payment failure causes immediate hardship.",
+      "sourceReference": "urn:clearview:source:clearview-vuln-policy"
+    },
+    {
+      "id": "urn:clearview:vuln:11",
+      "type": ["Entity", "VulnerabilityMarker"],
+      "code": "VULN-11",
+      "name": "Low Financial Literacy or Confidence",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "mapsToFCADriver": "urn:clearview:fca-driver:capability",
+      "governingRule": "urn:clearview:rule:mandatory-hitl-vulnerability",
+      "description": "Difficulty understanding financial terms, interest calculations, or product obligations.",
+      "sourceReference": "urn:clearview:source:clearview-vuln-policy"
+    },
+    {
+      "id": "urn:clearview:vuln:12",
+      "type": ["Entity", "VulnerabilityMarker"],
+      "code": "VULN-12",
+      "name": "Digital Exclusion or Low Digital Capability",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "mapsToFCADriver": "urn:clearview:fca-driver:capability",
+      "governingRule": "urn:clearview:rule:mandatory-hitl-vulnerability",
+      "description": "Inability to access or navigate online/mobile banking channels safely.",
+      "sourceReference": "urn:clearview:source:clearview-vuln-policy"
+    },
+    {
+      "id": "urn:clearview:vuln:13",
+      "type": ["Entity", "VulnerabilityMarker"],
+      "code": "VULN-13",
+      "name": "Language or Literacy Barrier",
+      "contentGroup": "urn:clearview:group:company-profile",
+      "mapsToFCADriver": "urn:clearview:fca-driver:capability",
+      "governingRule": "urn:clearview:rule:mandatory-hitl-vulnerability",
+      "description": "English not first language or reading/writing difficulties requiring translated or simplified communications.",
+      "sourceReference": "urn:clearview:source:clearview-vuln-policy"
+    },
+
+    {
+      "id": "urn:clearview:group:it-landscape",
+      "type": ["Entity", "ContentGroup"],
+      "name": "Content Group 2: IT Landscape",
+      "description": "Core banking systems, CRM, IVR, PostgreSQL schema, REST APIs, and MCP tool integrations."
+    },
+    {
+      "id": "urn:clearview:system:t24",
+      "type": ["Entity", "SystemOfRecord"],
+      "name": "Temenos T24 Core Banking",
+      "contentGroup": "urn:clearview:group:it-landscape",
+      "description": "Core banking ledger providing account balances, overdraft status, 90-day transaction history, and fee ledger.",
+      "dataDomains": ["balances", "overdraft", "fee_ledger", "90_day_transactions"],
+      "exposesEndpoint": ["urn:clearview:api:accounts", "urn:clearview:api:transactions"],
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:system:cams",
+      "type": ["Entity", "SystemOfRecord"],
+      "name": "FIS CAMS",
+      "contentGroup": "urn:clearview:group:it-landscape",
+      "description": "Card management platform providing debit/credit card authorisations, merchant IDs, and chargeback dispute records.",
+      "dataDomains": ["debit_authorisations", "credit_authorisations", "chargebacks", "merchant_ids"],
+      "exposesEndpoint": ["urn:clearview:api:cards"],
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:system:salesforce",
+      "type": ["Entity", "SystemOfRecord"],
+      "name": "Salesforce FSC CRM",
+      "contentGroup": "urn:clearview:group:it-landscape",
+      "description": "Financial Services Cloud CRM storing customer profile, KYC tier, prior complaint history, and interaction logs.",
+      "dataDomains": ["case_history", "interaction_log", "kyc", "vulnerability_flags"],
+      "exposesEndpoint": ["urn:clearview:api:customers"],
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:system:verint",
+      "type": ["Entity", "SystemOfRecord"],
+      "name": "Verint IVR",
+      "contentGroup": "urn:clearview:group:it-landscape",
+      "description": "Contact centre telephony system storing call recordings and speech-to-text transcripts.",
+      "dataDomains": ["call_recordings", "speech_to_text_transcripts"],
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:system:postgres",
+      "type": ["Entity", "SystemOfRecord"],
+      "name": "PostgreSQL 15 Complaints Data Layer",
+      "contentGroup": "urn:clearview:group:it-landscape",
+      "description": "Normalised relational schema (Prisma ORM) storing complaints, evidence_records, policy_assessments, redress_decisions, audit_logs, and 300 seeded test cases.",
+      "tables": [
+        "complaints",
+        "customers",
+        "evidence_records",
+        "policy_assessments",
+        "redress_decisions",
+        "human_reviews",
+        "audit_logs"
+      ],
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:api:accounts",
+      "type": ["Entity", "RESTEndpoint"],
+      "name": "GET /accounts",
+      "contentGroup": "urn:clearview:group:it-landscape",
+      "path": "/accounts",
+      "httpMethod": "GET",
+      "sourceSystem": "urn:clearview:system:t24",
+      "description": "Retrieves current/savings/loan account details, balances, and overdraft limits from Temenos T24.",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:api:transactions",
+      "type": ["Entity", "RESTEndpoint"],
+      "name": "GET /transactions",
+      "contentGroup": "urn:clearview:group:it-landscape",
+      "path": "/transactions",
+      "httpMethod": "GET",
+      "sourceSystem": "urn:clearview:system:t24",
+      "description": "Retrieves 90-day transaction history, duplicate fee entries, and failed payment records from Temenos T24.",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:api:cards",
+      "type": ["Entity", "RESTEndpoint"],
+      "name": "GET /cards",
+      "contentGroup": "urn:clearview:group:it-landscape",
+      "path": "/cards",
+      "httpMethod": "GET",
+      "sourceSystem": "urn:clearview:system:cams",
+      "description": "Retrieves card authorisation logs, ATM dispenser error flags, and chargeback status from FIS CAMS.",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:api:customers",
+      "type": ["Entity", "RESTEndpoint"],
+      "name": "GET /customers",
+      "contentGroup": "urn:clearview:group:it-landscape",
+      "path": "/customers",
+      "httpMethod": "GET",
+      "sourceSystem": "urn:clearview:system:salesforce",
+      "description": "Retrieves customer KYC tier, prior complaint count, and recorded vulnerability flags from Salesforce FSC.",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:mcp:secure-query-executor",
+      "type": ["Entity", "MCPTool"],
+      "name": "secure-query-executor",
+      "contentGroup": "urn:clearview:group:it-landscape",
+      "description": "Read-only parameterized query tool accessing PostgreSQL, Temenos T24, FIS CAMS, and Salesforce APIs.",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:mcp:context-broker-hybrid-query",
+      "type": ["Entity", "MCPTool"],
+      "name": "context-broker-hybrid-query",
+      "contentGroup": "urn:clearview:group:it-landscape",
+      "description": "Hybrid vector + knowledge graph retrieval tool querying Context Studio for FCA DISP rules, redress bands, and historical precedents.",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:mcp:notification-service",
+      "type": ["Entity", "MCPTool"],
+      "name": "notification-service",
+      "contentGroup": "urn:clearview:group:it-landscape",
+      "description": "Dispatches approved customer resolution communications via Email, SMS, or Mobile Push.",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:mcp:audit-logger",
+      "type": ["Entity", "MCPTool"],
+      "name": "audit-logger",
+      "contentGroup": "urn:clearview:group:it-landscape",
+      "description": "Writes immutable, tamper-proof audit trail events with timestamps, agent reasoning, rule citations, and HITL decisions.",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+
+    {
+      "id": "urn:clearview:group:regulatory-benchmarks",
+      "type": ["Entity", "ContentGroup"],
+      "name": "Content Group 3: Regulatory Benchmarks",
+      "description": "FCA DISP rules, Consumer Duty outcomes, SLA tiers, redress calculation bands, STP threshold, and mandatory human-review gates."
+    },
+    {
+      "id": "urn:clearview:rule:fca-disp-1-4",
+      "type": ["Entity", "RegulatoryRuleReference"],
+      "name": "FCA DISP 1.4 - Investigating, Assessing and Resolving Complaints",
+      "contentGroup": "urn:clearview:group:regulatory-benchmarks",
+      "ruleCitation": "FCA DISP 1.4.1R",
+      "description": "Requires firms to investigate complaints competently, diligently, and impartially, assess fairly whether the complaint should be upheld, and determine appropriate remedial action or redress.",
+      "sourceReference": "urn:clearview:source:fca-disp"
+    },
+    {
+      "id": "urn:clearview:rule:fca-disp-1-5",
+      "type": ["Entity", "RegulatoryRuleReference"],
+      "name": "FCA DISP 1.5 - Summary Resolution Communication (3-Day Rule)",
+      "contentGroup": "urn:clearview:group:regulatory-benchmarks",
+      "ruleCitation": "FCA DISP 1.5.1R / DISP 1.5.4R",
+      "briefingCrossReference": "Referenced in capstone briefing overview under DISP 1.4; verified statutory citation is DISP 1.5",
+      "deadlineBusinessDays": 3,
+      "description": "Applies where a complaint is resolved by close of business on the 3rd business day following receipt. Exempts the firm from sending a formal 8-week Final Response provided a written Summary Resolution Communication (SRC) is issued informing the complainant of their right to refer to FOS.",
+      "sourceReference": "urn:clearview:source:fca-disp"
+    },
+    {
+      "id": "urn:clearview:rule:fca-disp-1-6",
+      "type": ["Entity", "RegulatoryRuleReference"],
+      "name": "FCA DISP 1.6 - Final Response Statutory Deadline (8-Week Rule)",
+      "contentGroup": "urn:clearview:group:regulatory-benchmarks",
+      "ruleCitation": "FCA DISP 1.6.2R",
+      "deadlineWeeks": 8,
+      "deadlineCalendarDays": 56,
+      "alertThresholdHoursBeforeBreach": 48,
+      "description": "Requires the firm to send a written Final Response (or holding response explaining delay and FOS referral rights) within 8 weeks (56 calendar days) of receiving the complaint.",
+      "sourceReference": "urn:clearview:source:fca-disp"
+    },
+    {
+      "id": "urn:clearview:rule:fca-consumer-duty",
+      "type": ["Entity", "RegulatoryRuleReference"],
+      "name": "FCA Consumer Duty (PRIN 2A) - Four Outcomes & Vulnerable Customers",
+      "contentGroup": "urn:clearview:group:regulatory-benchmarks",
+      "ruleCitation": "FCA PRIN 2A / FG21/1",
+      "fourOutcomes": [
+        "Products and Services",
+        "Price and Value",
+        "Consumer Understanding",
+        "Consumer Support"
+      ],
+      "description": "Requires Clearview to deliver good outcomes for all retail customers, ensuring customers with characteristics of vulnerability experience outcomes as good as those for other customers.",
+      "sourceReference": "urn:clearview:source:fca-fg21-1"
+    },
+    {
+      "id": "urn:clearview:sla:p1",
+      "type": ["Entity", "SLATier"],
+      "name": "P1 Urgent SLA Tier",
+      "contentGroup": "urn:clearview:group:regulatory-benchmarks",
+      "priorityCode": "P1",
+      "severityLabel": "Urgent",
+      "targetHours": 4,
+      "triggerConditions": [
+        "Vulnerable customer indicator detected",
+        "FCA 8-week or 3-day SRC deadline < 48 hours",
+        "Legal threat or regulatory escalation notice",
+        "Active fraud / account lockout causing immediate financial hardship"
+      ],
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:sla:p2",
+      "type": ["Entity", "SLATier"],
+      "name": "P2 High SLA Tier",
+      "contentGroup": "urn:clearview:group:regulatory-benchmarks",
+      "priorityCode": "P2",
+      "severityLabel": "High",
+      "targetHours": 24,
+      "triggerConditions": [
+        "Unauthorised transaction or ATM cash dispense failure",
+        "Estimated redress > GBP 150",
+        "Repeat complaint within 90 days"
+      ],
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:sla:p3",
+      "type": ["Entity", "SLATier"],
+      "name": "P3 Normal SLA Tier",
+      "contentGroup": "urn:clearview:group:regulatory-benchmarks",
+      "priorityCode": "P3",
+      "severityLabel": "Normal",
+      "targetHours": 72,
+      "triggerConditions": [
+        "Standard fee dispute, minor service delay, or routine account switching query with no vulnerability or urgent hardship"
+      ],
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:redress-band:minor",
+      "type": ["Entity", "RedressBandDefinition"],
+      "name": "Minor Redress Band (GBP 25)",
+      "contentGroup": "urn:clearview:group:regulatory-benchmarks",
+      "bandCode": "MINOR",
+      "distressAndInconvenienceGBP": 25,
+      "currency": "GBP",
+      "stpEligibleIfConfidenceMet": true,
+      "description": "Standard Distress & Inconvenience (D&I) award of GBP 25 plus direct financial loss refund for minor administrative errors or brief service delays with minimal impact.",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:redress-band:moderate",
+      "type": ["Entity", "RedressBandDefinition"],
+      "name": "Moderate Redress Band (GBP 200)",
+      "contentGroup": "urn:clearview:group:regulatory-benchmarks",
+      "bandCode": "MODERATE",
+      "distressAndInconvenienceGBP": 200,
+      "currency": "GBP",
+      "stpEligibleIfConfidenceMet": false,
+      "requiresMandatoryHITL": true,
+      "description": "Standard D&I award of GBP 200 plus direct financial loss refund for repeated errors, delayed payment rectification, or moderate inconvenience. Automatically triggers mandatory HITL (> GBP 150).",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:redress-band:severe",
+      "type": ["Entity", "RedressBandDefinition"],
+      "name": "Severe Redress Band (GBP 500)",
+      "contentGroup": "urn:clearview:group:regulatory-benchmarks",
+      "bandCode": "SEVERE",
+      "distressAndInconvenienceGBP": 500,
+      "currency": "GBP",
+      "stpEligibleIfConfidenceMet": false,
+      "requiresMandatoryHITL": true,
+      "description": "Standard D&I award of GBP 500 plus direct financial loss refund and 8% statutory interest where applicable for major service failures, credit file damage, or serious distress. Requires Manager authority and mandatory HITL.",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:rule:redress-calculation",
+      "type": ["Entity", "DecisionRule"],
+      "name": "Redress Calculation Formula",
+      "contentGroup": "urn:clearview:group:regulatory-benchmarks",
+      "description": "Total Redress (GBP) = Verified Direct Financial Loss (from T24/CAMS ledger) + Applicable Distress & Inconvenience Band (GBP 25 Minor | GBP 200 Moderate | GBP 500 Severe) + Statutory Simple Interest (8% p.a. where customer was deprived of funds).",
+      "formula": "total_redress_gbp = direct_financial_loss_gbp + di_band_gbp + statutory_interest_gbp",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:rule:stp-threshold",
+      "type": ["Entity", "DecisionRule"],
+      "name": "Straight-Through Processing (STP) Eligibility Rule",
+      "contentGroup": "urn:clearview:group:regulatory-benchmarks",
+      "minConfidenceScore": 0.90,
+      "minConfidencePercent": 90,
+      "maxAutoRedressGBP": 150,
+      "description": "A complaint is eligible for Straight-Through Processing (auto-recommend/dispatch) ONLY when: (1) composite agent confidence >= 90% (0.90), (2) total redress <= GBP 150, (3) zero vulnerability indicators are present, and (4) no legal threat or regulatory breach alert is active.",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:rule:mandatory-hitl-redress",
+      "type": ["Entity", "DecisionRule"],
+      "name": "Mandatory Human Review Rule (Redress > GBP 150)",
+      "contentGroup": "urn:clearview:group:regulatory-benchmarks",
+      "comparisonOperator": "greater_than",
+      "thresholdAmountGBP": 150,
+      "requiredAction": "MANDATORY_HITL_REVIEW",
+      "reviewRole": "urn:clearview:role:lead",
+      "description": "Any complaint where total proposed redress exceeds GBP 150 (> 150.00 GBP) must be routed to the Monitoring Workbench for mandatory human review and approval according to the Redress Authority Matrix.",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:rule:mandatory-hitl-vulnerability",
+      "type": ["Entity", "DecisionRule"],
+      "name": "Vulnerable Customer Hard-Stop Guardrail",
+      "contentGroup": "urn:clearview:group:regulatory-benchmarks",
+      "triggerCondition": "vulnerability_flag == true",
+      "requiredAction": "HARD_STOP_HUMAN_REVIEW",
+      "reviewRole": "urn:clearview:role:lead",
+      "description": "If any of the 13 Clearview vulnerability markers is detected, STP is strictly blocked regardless of confidence score or redress amount; case is escalated to P1 (4h SLA) and routed for mandatory human specialist review.",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+
+    {
+      "id": "urn:clearview:group:historical-precedents",
+      "type": ["Entity", "ContentGroup"],
+      "name": "Content Group 4: Historical Precedents",
+      "description": "3-year anonymised complaint decision archive (2,400 upheld cases), FOS appeal rulings, seasonal volume trends, high-risk merchant clusters, and gold-standard few-shot exemplars."
+    },
+    {
+      "id": "urn:clearview:precedent:archive-summary",
+      "type": ["Entity", "PrecedentCorpus"],
+      "name": "3-Year Anonymised Complaint Decision Archive",
+      "contentGroup": "urn:clearview:group:historical-precedents",
+      "archiveSpanYears": 3,
+      "indexedUpheldCases": 2400,
+      "seasonalSurgeMonths": ["December", "January"],
+      "seasonalSurgeIncreasePercent": 40,
+      "description": "Vector-and-graph indexed corpus of 2,400 upheld Clearview complaint rulings with root-cause rationale, FOS appeal outcomes, and seasonal Dec/Jan +40% volume patterns.",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:precedent:dup-fee-001",
+      "type": ["Entity", "HistoricalPrecedent"],
+      "caseId": "PREC-2025-0412",
+      "name": "Duplicate Overdraft Fee Auto-Refund Precedent",
+      "contentGroup": "urn:clearview:group:historical-precedents",
+      "issueCategory": "Duplicate charges & wrong fees",
+      "rulingOutcome": "UPHELD",
+      "appliedRule": "urn:clearview:rule:fca-disp-1-5",
+      "redressBand": "urn:clearview:redress-band:minor",
+      "totalRedressGBP": 60,
+      "breakdown": "GBP 35 duplicate fee refund + GBP 25 Minor D&I",
+      "fosAppealOutcome": "Not appealed - settled within 3 business days via SRC",
+      "description": "Gold-standard precedent: duplicate monthly overdraft fee confirmed in T24 ledger; upheld with full fee refund + GBP 25 Minor D&I (total GBP 60 <= GBP 150, STP eligible if confidence >= 90% and non-vulnerable).",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:precedent:atm-fail-002",
+      "type": ["Entity", "HistoricalPrecedent"],
+      "caseId": "PREC-2025-1189",
+      "name": "ATM Cash Non-Dispense with High-Risk Merchant/Terminal Cluster",
+      "contentGroup": "urn:clearview:group:historical-precedents",
+      "issueCategory": "ATM & payment failures",
+      "rulingOutcome": "UPHELD",
+      "appliedRule": "urn:clearview:rule:fca-disp-1-4",
+      "redressBand": "urn:clearview:redress-band:moderate",
+      "totalRedressGBP": 400,
+      "breakdown": "GBP 200 undispensed cash + GBP 200 Moderate D&I",
+      "fosAppealOutcome": "FOS upheld customer where bank delayed rectification beyond 14 days",
+      "description": "Gold-standard precedent: FIS CAMS confirmed ATM dispense fault; total redress GBP 400 triggers mandatory HITL (> GBP 150) and requires Manager authority (> GBP 250).",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:precedent:vuln-bereavement-003",
+      "type": ["Entity", "HistoricalPrecedent"],
+      "caseId": "PREC-2026-0094",
+      "name": "Bereaved Customer Fee Waiver & Vulnerability Hard-Stop Precedent",
+      "contentGroup": "urn:clearview:group:historical-precedents",
+      "issueCategory": "Account closure & switching",
+      "vulnerabilityMarker": "urn:clearview:vuln:05",
+      "rulingOutcome": "UPHELD",
+      "appliedRule": "urn:clearview:rule:fca-consumer-duty",
+      "redressBand": "urn:clearview:redress-band:moderate",
+      "totalRedressGBP": 245,
+      "breakdown": "GBP 45 account charges refunded + GBP 200 Moderate D&I",
+      "fosAppealOutcome": "FOS guidance benchmark on Consumer Duty support outcome",
+      "description": "Gold-standard precedent: customer reported recent bereavement (VULN-05); triggered immediate P1 SLA (4h) and mandatory human review hard-stop; approved by Team Lead (<= GBP 250).",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:precedent:high-risk-merchants",
+      "type": ["Entity", "RiskCluster"],
+      "name": "High-Risk Merchant ID Chargeback Cluster",
+      "contentGroup": "urn:clearview:group:historical-precedents",
+      "flaggedMerchantIds": ["MID-88412-CRYPTO", "MID-99201-SUBTRAP", "MID-77310-FXPRO"],
+      "description": "Merchant IDs correlated with recurring unauthorised subscription and chargeback clusters in FIS CAMS.",
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+
+    {
+      "id": "urn:clearview:process:complaints-workflow",
+      "type": ["Entity", "Process"],
+      "name": "End-to-End 4-Agent Complaints Management Workflow",
+      "description": "Orchestrated pipeline: Triage Agent -> Evidence Agent -> Policy Agent -> Draft Agent, governed by Context Studio grounding, MCP tools, and Monitoring Workbench HITL gates.",
+      "requiresControl": [
+        "urn:clearview:control:input-validation",
+        "urn:clearview:control:output-validation",
+        "urn:clearview:control:circuit-breaker",
+        "urn:clearview:control:approval-gate",
+        "urn:clearview:control:audit",
+        "urn:clearview:control:data-protection"
+      ],
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:agent:triage",
+      "type": ["Actor", "Agent"],
+      "name": "1. Triage Agent",
+      "description": "Extracts complaint intent, assigns P1/P2/P3 SLA tier, evaluates sentiment score, applies channel weighting, and screens for the 13 Clearview vulnerability markers.",
+      "nextAgent": "urn:clearview:agent:evidence",
+      "usesMCPTool": ["urn:clearview:mcp:context-broker-hybrid-query", "urn:clearview:mcp:audit-logger"],
+      "requiresControl": ["urn:clearview:control:input-validation", "urn:clearview:control:output-validation"]
+    },
+    {
+      "id": "urn:clearview:agent:evidence",
+      "type": ["Actor", "Agent"],
+      "name": "2. Evidence Agent",
+      "description": "Queries Temenos T24 (90-day transactions/fees), FIS CAMS (card disputes), Salesforce FSC (CRM history), and Verint IVR (call transcripts), logging explicit source availability.",
+      "nextAgent": "urn:clearview:agent:policy",
+      "usesMCPTool": ["urn:clearview:mcp:secure-query-executor", "urn:clearview:mcp:audit-logger"],
+      "requiresControl": ["urn:clearview:control:output-validation", "urn:clearview:control:audit", "urn:clearview:control:data-protection"]
+    },
+    {
+      "id": "urn:clearview:agent:policy",
+      "type": ["Actor", "Agent"],
+      "name": "3. Policy Agent",
+      "description": "Performs liability adjudication, matches FCA DISP 1.4/1.5/1.6 and Consumer Duty rules, calculates redress using Minor/Moderate/Severe bands, checks historical precedents, and evaluates HITL/STP triggers.",
+      "nextAgent": "urn:clearview:agent:draft",
+      "usesMCPTool": ["urn:clearview:mcp:context-broker-hybrid-query", "urn:clearview:mcp:audit-logger"],
+      "requiresControl": ["urn:clearview:control:output-validation", "urn:clearview:control:approval-gate"]
+    },
+    {
+      "id": "urn:clearview:agent:draft",
+      "type": ["Actor", "Agent"],
+      "name": "4. Draft Agent",
+      "description": "Generates empathic, legally precise customer resolution letters (SRC or Final Response), packages redress breakdown, builds tamper-proof audit trail, and triggers STP dispatch or Monitoring Workbench HITL routing.",
+      "usesMCPTool": ["urn:clearview:mcp:notification-service", "urn:clearview:mcp:audit-logger"],
+      "requiresControl": ["urn:clearview:control:output-validation", "urn:clearview:control:approval-gate", "urn:clearview:control:data-protection"]
+    },
+
+    {
+      "id": "urn:clearview:control:input-validation",
+      "type": "ControlRequirement",
+      "name": "Input Validation Control",
+      "description": "Validates incoming complaint schema, channel metadata, and payload bounds prior to Triage Agent execution.",
+      "sourceReference": "urn:clearview:source:risk-register"
+    },
+    {
+      "id": "urn:clearview:control:output-validation",
+      "type": "ControlRequirement",
+      "name": "Output & Schema Contract Validation",
+      "description": "Enforces strict JSON/OpenAPI contract compliance and mandatory rule/evidence citations at every agent handoff.",
+      "sourceReference": "urn:clearview:source:risk-register"
+    },
+    {
+      "id": "urn:clearview:control:circuit-breaker",
+      "type": "ControlRequirement",
+      "name": "Timeout, Retry & Circuit-Breaker Control",
+      "description": "Halts runaway agent loops or unreachable backend APIs (T24/CAMS), preserves state, and escalates to human operations.",
+      "sourceReference": "urn:clearview:source:risk-register"
+    },
+    {
+      "id": "urn:clearview:control:approval-gate",
+      "type": "ControlRequirement",
+      "name": "Monitoring Workbench HITL Approval Gate",
+      "description": "Blocks automated dispatch whenever confidence < 90%, redress > GBP 150, vulnerability flag is true, or legal/deadline alerts trigger.",
+      "governingRule": [
+        "urn:clearview:rule:stp-threshold",
+        "urn:clearview:rule:mandatory-hitl-redress",
+        "urn:clearview:rule:mandatory-hitl-vulnerability"
+      ],
+      "sourceReference": "urn:clearview:source:capstone-briefing"
+    },
+    {
+      "id": "urn:clearview:control:data-protection",
+      "type": "ControlRequirement",
+      "name": "UK GDPR & Sensitive Customer Data Protection",
+      "description": "Protects financial, KYC, and special-category health/vulnerability data across prompts, Postgres storage, and audit logs.",
+      "sourceReference": "urn:clearview:source:risk-register"
+    },
+    {
+      "id": "urn:clearview:control:audit",
+      "type": "ControlRequirement",
+      "name": "Tamper-Proof Regulatory Audit Trail",
+      "description": "Logs every MCP tool call, data source queried, FCA DISP citation, confidence score, and human reviewer action.",
+      "sourceReference": "urn:clearview:source:risk-register"
+    }
+  ]
+}

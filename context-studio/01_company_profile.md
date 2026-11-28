@@ -1,0 +1,19 @@
+# Clearview Retail Bank plc – Company Profile & Governance
+- **Institution:** Clearview Retail Bank plc (Founded 1882, Headquartered in Edinburgh, UK, LSE: CLVW). Dual-regulated by the UK Financial Conduct Authority (FCA) and Prudential Regulation Authority (PRA).
+- **Scale & Metrics:** 3.2 million customers, 420 branches, 12,400 staff, £38bn Assets Under Management (AUM), Net Promoter Score (NPS) 34, 50,000+ monthly complaints, £48 average As-Is cost-per-case, 7–10 day As-Is resolution time, 40% As-Is first-triage mis-routing, £12M 2026 FCA fine exposure, ~14% vulnerable customer complaint share.
+- **Products:** Current Accounts, Savings, Mortgages, Credit Cards, Personal Loans, SME Banking, Wealth Management.
+- **Customer Tiers:** Standard, Premier, Wealth, SME.
+- **Intake Channels:** Call Centre (34%), Branch (22%), Mobile App (21%), Email (14%), Social Media (9%).
+- **Top Issue Categories:** Duplicate charges & wrong fees (28%), ATM & payment failures (22%), Unauthorised transactions (18%), Mortgage & loan disputes (15%), Account closure & switching (10%), Data & privacy concerns (7%).
+- **Brand Voice:** Empathic, legally precise, and non-defensive.
+- **Delegated Redress Approval Authority Matrix:**
+  - **Complaints Analyst:** Up to £50
+  - **Complaints Team Lead:** Up to £250
+  - **Complaints Manager:** Up to £1,000
+  - **Internal Ombudsman / Executive Escalation:** Above £1,000, systemic risk, or legal threats
+  - **External Escalation:** Financial Ombudsman Service (FOS) — 6-month statutory referral window following Final Response or after 8 weeks.
+- **Vulnerability Taxonomy (13 Clearview Intake Markers mapped to 4 FCA FG21/1 Drivers):**
+  - *FCA Driver 1 — Health:* VULN-01 Physical Disability or Chronic Illness; VULN-02 Mental Health Condition; VULN-03 Cognitive Impairment or Neurodivergence; VULN-04 Sensory Impairment (Visual or Hearing).
+  - *FCA Driver 2 — Life Events:* VULN-05 Recent Bereavement; VULN-06 Job Loss or Sudden Income Shock; VULN-07 Relationship Breakdown or Domestic Abuse; VULN-08 Caring Responsibilities.
+  - *FCA Driver 3 — Resilience:* VULN-09 Severe Financial Distress or Over-Indebtedness; VULN-10 Low Savings Buffer or Emergency Shock.
+  - *FCA Driver 4 — Capability:* VULN-11 Low Financial Literacy or Confidence; VULN-12 Digital Exclusion or Low Digital Capability; VULN-13 Language or Literacy Barrier.

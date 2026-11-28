@@ -1,0 +1,7 @@
+# Clearview Retail Bank plc – Historical Precedents & Risk Clusters
+- **3-Year Anonymised Complaint Archive:** 2,400 upheld cases indexed with ruling rationale and Financial Ombudsman Service (FOS) appeal outcomes.
+- **Seasonal Volume Surge:** December and January experience a `+40%` complaint volume surge.
+- **High-Risk Merchant ID Chargeback Cluster:** `MID-88412-CRYPTO`, `MID-99201-SUBTRAP`, `MID-77310-FXPRO`.
+- **Gold-Standard Precedent 1 (`PREC-2025-0412` – Duplicate Overdraft Fee):** Upheld under FCA DISP 1.5 (3-day SRC). £35 duplicate fee refunded + £25 Minor D&I = £60 total redress (`<= £150`, STP eligible at `>= 90%` confidence for non-vulnerable customer).
+- **Gold-Standard Precedent 2 (`PREC-2025-1189` – ATM Cash Non-Dispense):** Upheld under FCA DISP 1.4. £200 undispensed cash + £200 Moderate D&I = £400 total redress (`> £150` triggers mandatory HITL; `> £250` requires Complaints Manager authority).
+- **Gold-Standard Precedent 3 (`PREC-2026-0094` – Bereaved Customer Fee Waiver):** Customer reported recent bereavement (`VULN-05`, FCA Driver: Life Events). Triggered P1 (4h) SLA and Vulnerable Customer Hard-Stop. £45 charges refunded + £200 Moderate D&I = £245 total redress (approved by Complaints Team Lead, limit £250).

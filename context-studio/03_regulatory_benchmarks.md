@@ -1,0 +1,16 @@
+# Clearview Retail Bank plc – FCA Regulatory Benchmarks & Decision Rules
+- **FCA DISP 1.4 (`DISP 1.4.1R`):** Governs competent, diligent, and impartial investigation and fair assessment of complaints.
+- **FCA DISP 1.5 (`DISP 1.5.1R / 1.5.4R`) – 3-Day Summary Resolution Communication (SRC):** Complaints resolved by close of business on the 3rd business day following receipt are exempt from an 8-week Final Response if a written SRC is issued notifying the customer of FOS referral rights.
+- **FCA DISP 1.6 (`DISP 1.6.2R`) – 8-Week Statutory Final Response Deadline:** Written Final Response (or holding response) must be sent within 8 weeks (56 calendar days) of complaint receipt. Safety alert triggers at `< 48 hours` remaining.
+- **FCA Consumer Duty (`PRIN 2A` & `FG21/1`):** Enforces 4 outcomes (*Products and Services, Price and Value, Consumer Understanding, Consumer Support*) and ensures vulnerable customers receive outcomes as good as other retail customers.
+- **SLA Priority Tiers:**
+  - **P1 Urgent (4 hours):** Vulnerable customer detected, FCA deadline `< 48 hours`, legal threat, or active fraud/account lockout causing immediate hardship.
+  - **P2 High (24 hours):** Unauthorised transaction, ATM cash dispense failure, estimated redress `> £150`, or repeat complaint within 90 days.
+  - **P3 Normal (72 hours):** Standard fee dispute, minor service delay, or routine account switching query.
+- **Redress Scale & Calculation Formula:**
+  - **Distress & Inconvenience (D&I) Bands:** `£25` Minor | `£200` Moderate | `£500` Severe.
+  - **Formula:** `Total Redress = Verified Direct Financial Loss + Applicable D&I Band (£25 / £200 / £500) + 8% p.a. Statutory Simple Interest (where deprived of funds)`.
+- **Straight-Through Processing (STP) & Mandatory HITL Rules:**
+  - **STP Threshold:** Eligible ONLY when composite agent confidence `>= 90%` (`0.90`), total redress `<= £150`, zero vulnerability markers are present, and no legal/deadline alert is active.
+  - **Mandatory HITL Redress Rule:** Total redress strictly greater than `£150` (`£150.01+`) requires mandatory Human-in-the-Loop review in the Monitoring Workbench.
+  - **Vulnerable Customer Hard-Stop Guardrail:** Any detected vulnerability marker (`VULN-01`–`VULN-13`) strictly blocks STP regardless of confidence or amount and escalates to P1 (4h) specialist human review.

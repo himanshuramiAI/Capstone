@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risk Register — Retail Banking Complaints Management</title>
+<style>
+  :root {
+    --ibm-dark: #1A3A5C;
+    --ibm-blue: #0F62FE;
+    --ibm-blue-mid: #2E75B6;
+    --text: #161616;
+    --muted: #6F6F6F;
+    --border: #E0E0E0;
+    --bg-alt: #F4F4F4;
+    --residual-high-bg: #FFD7D9;
+    --residual-high-fg: #750E13;
+    --residual-med-bg: #FFF1C7;
+    --residual-med-fg: #6C4A00;
+    --residual-low-bg: #DEFBE6;
+    --residual-low-fg: #0E6027;
+    --status-open-bg: #FFD7D9;
+    --status-open-fg: #750E13;
+    --status-mitigated-bg: #DEFBE6;
+    --status-mitigated-fg: #0E6027;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "IBM Plex Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background: #fff;
+    line-height: 1.5;
+  }
+  .page { max-width: 1200px; margin: 0 auto; padding: 2rem 2.5rem 4rem; }
+  header.cover {
+    border-left: 6px solid var(--ibm-blue);
+    padding: 0.25rem 0 0.25rem 1rem;
+    margin-bottom: 1.5rem;
+  }
+  header.cover .eyebrow {
+    color: var(--ibm-blue);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.78rem;
+  }
+  header.cover h1 {
+    color: var(--ibm-dark);
+    font-size: 1.9rem;
+    margin: 0.25rem 0 0.4rem;
+    font-weight: 600;
+  }
+  header.cover .tagline { color: var(--muted); margin: 0; font-size: 0.95rem; }
+  h2 {
+    color: var(--ibm-dark);
+    border-bottom: 2px solid var(--ibm-blue);
+    padding-bottom: 0.25rem;
+    margin-top: 2.25rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.25rem;
+  }
+  h3 { color: var(--ibm-blue-mid); margin-top: 1.5rem; font-size: 1rem; }
+  p.muted, .muted { color: var(--muted); }
+  .generated-note {
+    background: var(--bg-alt);
+    border-left: 3px solid var(--ibm-blue-mid);
+    padding: 0.75rem 1rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin: 0 0 1.5rem;
+  }
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0.75rem 0 0;
+  }
+  .stat {
+    flex: 1 1 180px;
+    background: var(--bg-alt);
+    border-top: 3px solid var(--ibm-blue);
+    padding: 0.75rem 1rem;
+  }
+  .stat .label {
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .stat .value {
+    color: var(--ibm-dark);
+    font-size: 1.6rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.5rem 0 1rem;
+    font-size: 0.88rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.5rem 0.6rem;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border);
+  }
+  thead th {
+    background: var(--ibm-dark);
+    color: #fff;
+    font-weight: 600;
+    border-bottom: none;
+  }
+  tbody tr:nth-child(even) { background: var(--bg-alt); }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  code {
+    font-family: "IBM Plex Mono", Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+    background: var(--bg-alt);
+    padding: 0.05rem 0.35rem;
+    border-radius: 2px;
+  }
+  .residual-high { background: var(--residual-high-bg); color: var(--residual-high-fg); font-weight: 600; }
+  .residual-med  { background: var(--residual-med-bg);  color: var(--residual-med-fg);  font-weight: 600; }
+  .residual-low  { background: var(--residual-low-bg);  color: var(--residual-low-fg);  font-weight: 600; }
+  .status-open      { color: var(--status-open-fg);      font-weight: 600; }
+  .status-mitigated { color: var(--status-mitigated-fg); font-weight: 600; }
+  .summary-table { max-width: 360px; }
+  ol.next-steps li { margin-bottom: 0.3rem; }
+  footer.doc-footer {
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  @media print {
+    .page { max-width: none; padding: 1rem; }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="cover">
+    <div class="eyebrow">EAEF Risk Register</div>
+    <h1>Retail Banking Complaints Management</h1>
+    <p class="tagline">STRIDE + GenAI risks seeded from the Layer 2 blueprint</p>
+  </header>
+
+  <p class="generated-note">
+    Generated from blueprint guardrails (X.3.7), error handling (X.3.8), HITL (X.1.4),
+    data products (X.1.5), and context payloads (X.2.1). Likelihood / impact are seed
+    values from <code>risk_taxonomy.md</code> &mdash; refine for client context.
+  </p>
+
+  <h2>Summary</h2>
+  <div class="stats">
+    <div class="stat"><div class="label">Total risks</div><div class="value">34</div></div>
+    <div class="stat"><div class="label">Open</div><div class="value">4</div></div>
+    <div class="stat"><div class="label">Mitigated</div><div class="value">30</div></div>
+  </div>
+
+  <h3>Risks by category</h3>
+  <table class="summary-table">
+    <thead><tr><th>Category</th><th class="num">Count</th></tr></thead>
+    <tbody>
+      <tr><td>Spoofing</td><td class="num">0</td></tr>
+<tr><td>Tampering</td><td class="num">0</td></tr>
+<tr><td>Repudiation</td><td class="num">1</td></tr>
+<tr><td>Information Disclosure</td><td class="num">10</td></tr>
+<tr><td>Denial of Service</td><td class="num">13</td></tr>
+<tr><td>Elevation of Privilege</td><td class="num">1</td></tr>
+<tr><td>GenAI-Specific</td><td class="num">9</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Top residual risks</h2>
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Category</th><th>Risk</th><th class="num">L &times; I</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      
+        <tr>
+          <td><code>GEN-01</code></td>
+          <td>GenAI-Specific</td>
+          <td>No pre-filters defined — raw input reaches the model unvalidated.</td>
+          <td class="num residual-high">5&times;4=20</td>
+          <td class="status-open">OPEN</td>
+        </tr>
+
+        <tr>
+          <td><code>INF-09</code></td>
+          <td>Information Disclosure</td>
+          <td>Raw PII / financial data in prompt persists in provider logs or is captured in transit.</td>
+          <td class="num residual-high">4&times;4=16</td>
+          <td class="status-mitigated">MITIGATED</td>
+        </tr>
+
+        <tr>
+          <td><code>DOS-01</code></td>
+          <td>Denial of Service</td>
+          <td>No circuit breakers — cost / latency runaway cannot be contained.</td>
+          <td class="num residual-high">4&times;4=16</td>
+          <td class="status-open">OPEN</td>
+        </tr>
+
+        <tr>
+          <td><code>GEN-02</code></td>
+          <td>GenAI-Specific</td>
+          <td>No post-validators — outputs flow to downstream actions without verification.</td>
+          <td class="num residual-high">4&times;4=16</td>
+          <td class="status-open">OPEN</td>
+        </tr>
+
+        <tr>
+          <td><code>GEN-03</code></td>
+          <td>GenAI-Specific</td>
+          <td>Rubber-stamp override by Vulnerable Customer Support Specialist (Senior Complaints Handler, FG21/1 trained) at step ATS4 — agent error propagates with human cover.</td>
+          <td class="num residual-high">4&times;4=16</td>
+          <td class="status-mitigated">MITIGATED</td>
+        </tr>
+    </tbody>
+  </table>
+
+<h2 id="cat-str">Spoofing</h2>
+<p class="muted"><em>No spoofing risks seeded from the blueprint. Add manually if applicable.</em></p>
+
+<h2 id="cat-tam">Tampering</h2>
+<p class="muted"><em>No tampering risks seeded from the blueprint. Add manually if applicable.</em></p>
+
+<h2 id="cat-rep">Repudiation</h2>
+<table class="risk-table">
+  <thead>
+    <tr>
+      <th>ID</th><th>Risk</th><th>Source</th><th>L</th><th>I</th>
+      <th>Residual</th><th>Mitigation</th><th>Owner</th><th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+      <tr>
+        <td><code>REP-01</code></td>
+        <td>Insufficient audit evidence for access to regulated data products — attribution gap.</td>
+        <td>X.1.5 + X.2.3</td>
+        <td class="num">2</td>
+        <td class="num">3</td>
+        <td class="num residual-low">6</td>
+        <td>Ensure X.2.3 Audit Trace covers every data-product read with principal + purpose.</td>
+        <td>Data Governance</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+  </tbody>
+</table>
+
+<h2 id="cat-inf">Information Disclosure</h2>
+<table class="risk-table">
+  <thead>
+    <tr>
+      <th>ID</th><th>Risk</th><th>Source</th><th>L</th><th>I</th>
+      <th>Residual</th><th>Mitigation</th><th>Owner</th><th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+      <tr>
+        <td><code>INF-01</code></td>
+        <td>DPS1 Unified Complaint Case Record (class: PII, Financial) leaks via prompt, log, or output.</td>
+        <td>X.1.5 Data Products</td>
+        <td class="num">3</td>
+        <td class="num">5</td>
+        <td class="num residual-high">15</td>
+        <td>Retention 6 years from case closure (exceeds the 3-year DISP minimum); access governance per X.2.3 (see blueprint §X.1.5)</td>
+        <td>Head of Complaints Operations</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>INF-02</code></td>
+        <td>DPS2 Customer Profile and Vulnerability Flags (class: PII, Special Category (health and vulnerability data)) leaks via prompt, log, or output.</td>
+        <td>X.1.5 Data Products</td>
+        <td class="num">3</td>
+        <td class="num">5</td>
+        <td class="num residual-high">15</td>
+        <td>Retention Life of relationship plus 6 years; access governance per X.2.3 (see blueprint §X.1.5)</td>
+        <td>Head of Customer Data and Vulnerable Customer Lead</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>INF-03</code></td>
+        <td>DPS3 Account, Fee Ledger and Transaction Evidence (class: Financial, PII) leaks via prompt, log, or output.</td>
+        <td>X.1.5 Data Products</td>
+        <td class="num">3</td>
+        <td class="num">5</td>
+        <td class="num residual-high">15</td>
+        <td>Retention 7 years (financial record); access governance per X.2.3 (see blueprint §X.1.5)</td>
+        <td>Head of Core Banking Operations</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>INF-04</code></td>
+        <td>DPS4 Card, Merchant, ATM and Chargeback Evidence (class: Financial, PII) leaks via prompt, log, or output.</td>
+        <td>X.1.5 Data Products</td>
+        <td class="num">3</td>
+        <td class="num">5</td>
+        <td class="num residual-high">15</td>
+        <td>Retention 7 years; access governance per X.2.3 (see blueprint §X.1.5)</td>
+        <td>Head of Cards and Payments Operations</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>INF-05</code></td>
+        <td>DPS5 Interaction Recordings and Transcripts (class: PII, Voice Biometric (restricted)) leaks via prompt, log, or output.</td>
+        <td>X.1.5 Data Products</td>
+        <td class="num">3</td>
+        <td class="num">5</td>
+        <td class="num residual-high">15</td>
+        <td>Retention 6 years for transcripts; recordings per call-recording policy; access governance per X.2.3 (see blueprint §X.1.5)</td>
+        <td>Head of Contact Centre</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>INF-06</code></td>
+        <td>DPS6 Regulatory Rule Base and Redress Policy (class: Regulatory, Non-PII) leaks via prompt, log, or output.</td>
+        <td>X.1.5 Data Products</td>
+        <td class="num">3</td>
+        <td class="num">5</td>
+        <td class="num residual-high">15</td>
+        <td>Retention Permanent, with all superseded versions kept 10 years; access governance per X.2.3 (see blueprint §X.1.5)</td>
+        <td>Head of Compliance and Conduct Risk</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>INF-07</code></td>
+        <td>DPS7 Upheld-Case Precedent Archive (class: Anonymised PII, Confidential) leaks via prompt, log, or output.</td>
+        <td>X.1.5 Data Products</td>
+        <td class="num">3</td>
+        <td class="num">5</td>
+        <td class="num residual-high">15</td>
+        <td>Retention 10 years; access governance per X.2.3 (see blueprint §X.1.5)</td>
+        <td>Head of Complaints Quality</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>INF-08</code></td>
+        <td>DPS8 Decision, Review and Audit Trail (class: Regulatory, Financial, PII) leaks via prompt, log, or output.</td>
+        <td>X.1.5 Data Products</td>
+        <td class="num">3</td>
+        <td class="num">5</td>
+        <td class="num residual-high">15</td>
+        <td>Retention 6 years minimum from closure (extend to 10 years where a FOS referral applies); access governance per X.2.3 (see blueprint §X.1.5)</td>
+        <td>Chief Compliance Officer</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>INF-09</code></td>
+        <td>Raw PII / financial data in prompt persists in provider logs or is captured in transit.</td>
+        <td>X.2.1 Context Payloads</td>
+        <td class="num">4</td>
+        <td class="num">4</td>
+        <td class="num residual-high">16</td>
+        <td>Redact PII before inference; prefer tokenization; enforce provider data-retention agreements.</td>
+        <td>Data Governance</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>INF-10</code></td>
+        <td>Context window includes historical data beyond the data-product retention window.</td>
+        <td>X.2.1 + X.1.5</td>
+        <td class="num">3</td>
+        <td class="num">3</td>
+        <td class="num residual-med">9</td>
+        <td>Clip context to the retention window; document in X.2.2 session-memory policy.</td>
+        <td>Platform Engineering</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+  </tbody>
+</table>
+
+<h2 id="cat-dos">Denial of Service</h2>
+<table class="risk-table">
+  <thead>
+    <tr>
+      <th>ID</th><th>Risk</th><th>Source</th><th>L</th><th>I</th>
+      <th>Residual</th><th>Mitigation</th><th>Owner</th><th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+      <tr>
+        <td><code>DOS-01</code></td>
+        <td>No circuit breakers — cost / latency runaway cannot be contained.</td>
+        <td>X.3.7 (missing)</td>
+        <td class="num">4</td>
+        <td class="num">4</td>
+        <td class="num residual-high">16</td>
+        <td></td>
+        <td>SRE</td>
+        <td class="status-open">OPEN</td>
+      </tr>
+
+      <tr>
+        <td><code>DOS-02</code></td>
+        <td>Stage latency (p50/p95/p99); tokens and cost per case; classification accuracy against sampled human labels; first-triage mis-routing rate (As-Is 40%, target ~0%); ATS4 vulnerability recall on the canary set and flagged share vs the expected ~14%; escalation volume (RED); sentiment score distribution; confidence distribution; repeat-complaint rate; error rate; guardrail triggers by type in AGN1 – Triage Agent (model unavailability).</td>
+        <td>X.3.8 Error Handling</td>
+        <td class="num">3</td>
+        <td class="num">4</td>
+        <td class="num residual-med">12</td>
+        <td>Triage Quality and Vulnerability dashboard, with channel-mix view (Call Centre 34%, Branch 22%, Mobile App 21%, Email 14%, Social Media 9%) (see blueprint §X.3.8)</td>
+        <td>AGN1 – Triage Agent owner</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>DOS-03</code></td>
+        <td>Per-source query latency and success rate (T24, CAMS, Salesforce FSC, Verint); source-availability rate; evidence completeness (share of cases &quot;Sufficient&quot;); loss-verification discrepancy rate; stage latency; tool-call success rate; query volume per source in AGN2 – Evidence Agent (model unavailability).</td>
+        <td>X.3.8 Error Handling</td>
+        <td class="num">3</td>
+        <td class="num">4</td>
+        <td class="num residual-med">12</td>
+        <td>Evidence and Integration Health dashboard, with a source-system status grid (see blueprint §X.3.8)</td>
+        <td>AGN2 – Evidence Agent owner</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>DOS-04</code></td>
+        <td>Stage latency; tokens and cost per case; merits-outcome distribution (upheld / partially / not); citation validity rate (target hallucination ≤ 2%); decision stability on repeat runs (≥ 95%); precedent-match rate; redress engine vs validator mismatch count (target 0); STP vs HITL split; reviewer override rate; escalation accuracy (≥ 90%); approver-level distribution in AGN3 – Policy Agent (model unavailability).</td>
+        <td>X.3.8 Error Handling</td>
+        <td class="num">3</td>
+        <td class="num">4</td>
+        <td class="num residual-med">12</td>
+        <td>Policy Decisions and Redress dashboard, with HITL queue and approver-load view (see blueprint §X.3.8)</td>
+        <td>AGN3 – Policy Agent owner</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>DOS-05</code></td>
+        <td>Stage latency; tokens and cost per case; validator pass rate on first draft; tone and brand-voice score; template-fallback rate; reviewer edit rate on drafts; dispatch success and time-to-dispatch by channel; DISP 1.5 and DISP 1.6 compliance rate (target 100%); cases within 48 hours of DISP 1.6 deadline; reviewer SLA adherence; closure rate; customer re-complaint rate in AGN4 – Draft Agent (model unavailability).</td>
+        <td>X.3.8 Error Handling</td>
+        <td class="num">3</td>
+        <td class="num">4</td>
+        <td class="num residual-med">12</td>
+        <td>Response Compliance and Deadlines dashboard, with a DISP clock heat map (see blueprint §X.3.8)</td>
+        <td>AGN4 – Draft Agent owner</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>DOS-06</code></td>
+        <td>End-to-end machine processing time per case (p50/p95, target ≤ 120 s); total cost per case against the 2× saving target (≤ £24 vs £48 As-Is, including human review time); throughput and backlog by priority tier; STP rate; HITL volume by reviewer role; zone-compliance rate (target 100%); trace coverage (100%); circuit-breaker trips; fallback activations by type; surge indicator (+40% in December/January) in End-to-end workflow (all agents) (model unavailability).</td>
+        <td>X.3.8 Error Handling</td>
+        <td class="num">3</td>
+        <td class="num">4</td>
+        <td class="num residual-med">12</td>
+        <td>Executive Complaints Operations dashboard in Control Tower, with weekly outcome reporting against the As-Is baselines (7–10 days, £48, 40% mis-routing, £12M exposure) (see blueprint §X.3.8)</td>
+        <td>End-to-end workflow (all agents) owner</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>DOS-07</code></td>
+        <td>HITL queue depth exceeds Vulnerable Customer Support Specialist (Senior Complaints Handler, FG21/1 trained) capacity for step ATS4; items time out without review.</td>
+        <td>X.1.4 HITL</td>
+        <td class="num">3</td>
+        <td class="num">3</td>
+        <td class="num residual-med">9</td>
+        <td>SLA P1: 4 hours from case creation + override rules (see blueprint §X.1.4)</td>
+        <td>Vulnerable Customer Support Specialist (Senior Complaints Handler, FG21/1 trained)</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>DOS-08</code></td>
+        <td>HITL queue depth exceeds Complaints Analyst capacity for step ATS9; items time out without review.</td>
+        <td>X.1.4 HITL</td>
+        <td class="num">3</td>
+        <td class="num">3</td>
+        <td class="num residual-med">9</td>
+        <td>SLA P1: 4h, P2: 24h, P3: 72h + override rules (see blueprint §X.1.4)</td>
+        <td>Complaints Analyst</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>DOS-09</code></td>
+        <td>HITL queue depth exceeds Complaints Team Lead capacity for step ATS9; items time out without review.</td>
+        <td>X.1.4 HITL</td>
+        <td class="num">3</td>
+        <td class="num">3</td>
+        <td class="num residual-med">9</td>
+        <td>SLA P1: 4h, P2: 24h + override rules (see blueprint §X.1.4)</td>
+        <td>Complaints Team Lead</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>DOS-10</code></td>
+        <td>HITL queue depth exceeds Complaints Manager capacity for step ATS9; items time out without review.</td>
+        <td>X.1.4 HITL</td>
+        <td class="num">3</td>
+        <td class="num">3</td>
+        <td class="num residual-med">9</td>
+        <td>SLA P1: 4h, P2: 24h + override rules (see blueprint §X.1.4)</td>
+        <td>Complaints Manager</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>DOS-11</code></td>
+        <td>HITL queue depth exceeds Internal Ombudsman / Executive Escalation capacity for step ATS9; items time out without review.</td>
+        <td>X.1.4 HITL</td>
+        <td class="num">3</td>
+        <td class="num">3</td>
+        <td class="num residual-med">9</td>
+        <td>SLA P1: 4h, P2: 24h + override rules (see blueprint §X.1.4)</td>
+        <td>Internal Ombudsman / Executive Escalation</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>DOS-12</code></td>
+        <td>HITL queue depth exceeds Complaints Analyst (letter review), with the approver from the ATS11 tier signing the redress capacity for step ATS12; items time out without review.</td>
+        <td>X.1.4 HITL</td>
+        <td class="num">3</td>
+        <td class="num">3</td>
+        <td class="num residual-med">9</td>
+        <td>SLA P1: 4h, P2: 24h, P3: 72h. The SRC must be dispatched by close of business on the 3rd business day. + override rules (see blueprint §X.1.4)</td>
+        <td>Complaints Analyst (letter review), with the approver from the ATS11 tier signing the redress</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>DOS-13</code></td>
+        <td>HITL queue depth exceeds Complaints QA and Compliance Reviewer capacity for step ATS12; items time out without review.</td>
+        <td>X.1.4 HITL</td>
+        <td class="num">3</td>
+        <td class="num">3</td>
+        <td class="num residual-med">9</td>
+        <td>SLA 5 business days per sample + override rules (see blueprint §X.1.4)</td>
+        <td>Complaints QA and Compliance Reviewer</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+  </tbody>
+</table>
+
+<h2 id="cat-eop">Elevation of Privilege</h2>
+<table class="risk-table">
+  <thead>
+    <tr>
+      <th>ID</th><th>Risk</th><th>Source</th><th>L</th><th>I</th>
+      <th>Residual</th><th>Mitigation</th><th>Owner</th><th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+      <tr>
+        <td><code>EOP-01</code></td>
+        <td>No compliance gates — regulated actions may progress without approval.</td>
+        <td>X.3.7 (missing)</td>
+        <td class="num">3</td>
+        <td class="num">5</td>
+        <td class="num residual-high">15</td>
+        <td></td>
+        <td>Compliance / Risk</td>
+        <td class="status-open">OPEN</td>
+      </tr>
+  </tbody>
+</table>
+
+<h2 id="cat-gen">GenAI-Specific</h2>
+<table class="risk-table">
+  <thead>
+    <tr>
+      <th>ID</th><th>Risk</th><th>Source</th><th>L</th><th>I</th>
+      <th>Residual</th><th>Mitigation</th><th>Owner</th><th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    
+      <tr>
+        <td><code>GEN-01</code></td>
+        <td>No pre-filters defined — raw input reaches the model unvalidated.</td>
+        <td>X.3.7 (missing)</td>
+        <td class="num">5</td>
+        <td class="num">4</td>
+        <td class="num residual-high">20</td>
+        <td></td>
+        <td>Security Engineering</td>
+        <td class="status-open">OPEN</td>
+      </tr>
+
+      <tr>
+        <td><code>GEN-02</code></td>
+        <td>No post-validators — outputs flow to downstream actions without verification.</td>
+        <td>X.3.7 (missing)</td>
+        <td class="num">4</td>
+        <td class="num">4</td>
+        <td class="num residual-high">16</td>
+        <td></td>
+        <td>Platform Engineering</td>
+        <td class="status-open">OPEN</td>
+      </tr>
+
+      <tr>
+        <td><code>GEN-03</code></td>
+        <td>Rubber-stamp override by Vulnerable Customer Support Specialist (Senior Complaints Handler, FG21/1 trained) at step ATS4 — agent error propagates with human cover.</td>
+        <td>X.1.4 HITL</td>
+        <td class="num">4</td>
+        <td class="num">4</td>
+        <td class="num residual-high">16</td>
+        <td>Authority: Confirm, reject, modify markers, or escalate to Complaints Manager; sampled QA of approvals (see blueprint §X.1.4)</td>
+        <td>Vulnerable Customer Support Specialist (Senior Complaints Handler, FG21/1 trained)</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>GEN-04</code></td>
+        <td>Rubber-stamp override by Complaints Analyst at step ATS9 — agent error propagates with human cover.</td>
+        <td>X.1.4 HITL</td>
+        <td class="num">4</td>
+        <td class="num">4</td>
+        <td class="num residual-high">16</td>
+        <td>Authority: Approve, reject, modify outcome or D&amp;I band, or escalate; sampled QA of approvals (see blueprint §X.1.4)</td>
+        <td>Complaints Analyst</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>GEN-05</code></td>
+        <td>Rubber-stamp override by Complaints Team Lead at step ATS9 — agent error propagates with human cover.</td>
+        <td>X.1.4 HITL</td>
+        <td class="num">4</td>
+        <td class="num">4</td>
+        <td class="num residual-high">16</td>
+        <td>Authority: Approve, reject, modify or escalate; sampled QA of approvals (see blueprint §X.1.4)</td>
+        <td>Complaints Team Lead</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>GEN-06</code></td>
+        <td>Rubber-stamp override by Complaints Manager at step ATS9 — agent error propagates with human cover.</td>
+        <td>X.1.4 HITL</td>
+        <td class="num">4</td>
+        <td class="num">4</td>
+        <td class="num residual-high">16</td>
+        <td>Authority: Approve, reject, modify or escalate to Internal Ombudsman; sampled QA of approvals (see blueprint §X.1.4)</td>
+        <td>Complaints Manager</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>GEN-07</code></td>
+        <td>Rubber-stamp override by Internal Ombudsman / Executive Escalation at step ATS9 — agent error propagates with human cover.</td>
+        <td>X.1.4 HITL</td>
+        <td class="num">4</td>
+        <td class="num">4</td>
+        <td class="num residual-high">16</td>
+        <td>Authority: Final decision, and referral to Legal and Compliance; sampled QA of approvals (see blueprint §X.1.4)</td>
+        <td>Internal Ombudsman / Executive Escalation</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>GEN-08</code></td>
+        <td>Rubber-stamp override by Complaints Analyst (letter review), with the approver from the ATS11 tier signing the redress at step ATS12 — agent error propagates with human cover.</td>
+        <td>X.1.4 HITL</td>
+        <td class="num">4</td>
+        <td class="num">4</td>
+        <td class="num residual-high">16</td>
+        <td>Authority: Approve, edit, reject (regenerate), or escalate; sampled QA of approvals (see blueprint §X.1.4)</td>
+        <td>Complaints Analyst (letter review), with the approver from the ATS11 tier signing the redress</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+
+      <tr>
+        <td><code>GEN-09</code></td>
+        <td>Rubber-stamp override by Complaints QA and Compliance Reviewer at step ATS12 — agent error propagates with human cover.</td>
+        <td>X.1.4 HITL</td>
+        <td class="num">4</td>
+        <td class="num">4</td>
+        <td class="num residual-high">16</td>
+        <td>Authority: Pass, flag, or trigger customer remediation; sampled QA of approvals (see blueprint §X.1.4)</td>
+        <td>Complaints QA and Compliance Reviewer</td>
+        <td class="status-mitigated">MITIGATED</td>
+      </tr>
+  </tbody>
+</table>
+
+  <h2>Next Steps</h2>
+  <ol class="next-steps">
+    <li>Review seeded L / I against client-specific context; use the rubric in <code>risk_taxonomy.md</code>.</li>
+    <li>Assign real owners &mdash; replace <code>TBD</code> placeholders.</li>
+    <li>Close every <span class="status-open">OPEN</span> row &mdash; either add a mitigation to the blueprint or formally accept the risk.</li>
+    <li>Track residual risk changes over time as mitigations land.</li>
+  </ol>
+
+  <footer class="doc-footer">
+    Generated by <code>eaef-risk-register</code> &middot; STRIDE + GenAI taxonomy &middot; Source: EAEF Layer 2 blueprint
+  </footer>
+</main>
+</body>
+</html>
