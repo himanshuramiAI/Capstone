@@ -1,0 +1,17 @@
+{
+  "name": "@clearview/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pure deterministic domain (DET rules). Zero runtime dependencies, no I/O.",
+  "exports": {
+    ".": "./src/domain/index.ts",
+    "./domain": "./src/domain/index.ts",
+    "./enums": "./src/domain/enums.ts",
+    "./authority": "./src/domain/authority.ts",
+    "./letter-checklist": "./src/domain/letter-checklist.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

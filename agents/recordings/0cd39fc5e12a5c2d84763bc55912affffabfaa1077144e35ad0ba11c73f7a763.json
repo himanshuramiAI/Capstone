@@ -1,0 +1,10 @@
+{
+  "output": {
+    "disp_rule": "DISP_1_4",
+    "outcome": "UPHELD",
+    "outcome_rationale": "DISP_1_4 applied; outcome UPHELD. Evidence: EV-CMP-100249-CAMS-01.",
+    "di_band": "NONE",
+    "rule_match_score": "0.9500"
+  },
+  "model_id": "model-strong"
+}

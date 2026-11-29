@@ -1,0 +1,43 @@
+{
+  "name": "clearview-complaints-swarm",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Clearview Complaints Swarm vertical slice (synthetic data only)",
+  "engines": {
+    "node": ">=26"
+  },
+  "workspaces": [
+    "packages/shared",
+    "backend",
+    "frontend",
+    "agents",
+    "db"
+  ],
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json --noEmit && npm run typecheck --workspaces --if-present",
+    "test": "vitest run --project unit --project contract",
+    "test:integration": "vitest run --project integration",
+    "eval": "vitest run --project evaluation",
+    "seed": "npm run seed --workspace @clearview/db",
+    "seed:all": "npm run seed:all --workspace @clearview/db",
+    "recordings": "tsx scripts/generate-recordings.ts",
+    "check:graph": "tsx scripts/check-workspace-graph.ts"
+  },
+  "overrides": {
+    "effect": "3.22.5",
+    "typescript": "6.0.3"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "@eslint/js": "10.0.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.16.0",
+    "prettier": "3.10.1",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

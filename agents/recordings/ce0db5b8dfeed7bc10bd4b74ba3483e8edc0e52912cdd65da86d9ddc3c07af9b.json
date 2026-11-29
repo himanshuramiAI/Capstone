@@ -1,0 +1,12 @@
+{
+  "output": {
+    "loss_refs": [
+      "ATM-100007-01"
+    ],
+    "deprived_of_funds": true,
+    "deprivation_days": 10,
+    "high_risk_merchant_seen": false,
+    "evidence_summary": "Sources reviewed: T24 AVAILABLE, CAMS AVAILABLE, CRM AVAILABLE. Evidence: EV-CMP-100007-T24, EV-CMP-100007-CAMS, EV-CMP-100007-CRM."
+  },
+  "model_id": "model-fast"
+}

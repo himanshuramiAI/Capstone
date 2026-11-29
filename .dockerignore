@@ -1,0 +1,16 @@
+node_modules
+**/node_modules
+.git
+.env
+.env.*
+!.env.example
+coverage
+**/coverage
+.bob
+.specify
+specs
+process-studio
+*.pptx
+*.log
+**/.next
+**/dist

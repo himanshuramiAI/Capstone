@@ -1,0 +1,12 @@
+{
+  "output": {
+    "loss_refs": [
+      "FEE-100138-01B"
+    ],
+    "deprived_of_funds": false,
+    "deprivation_days": 0,
+    "high_risk_merchant_seen": false,
+    "evidence_summary": "Sources reviewed: T24 AVAILABLE, CRM AVAILABLE. Evidence: EV-CMP-100138-T24, EV-CMP-100138-CRM."
+  },
+  "model_id": "model-fast"
+}

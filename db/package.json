@@ -1,0 +1,28 @@
+{
+  "name": "@clearview/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./fixtures": "./seed/fixtures/index.ts",
+    "./suite": "./seed/suite.ts",
+    "./client": "./src/client.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "seed": "tsx seed/seed-gold.ts",
+    "seed:all": "tsx seed/seed-gold.ts --all"
+  },
+  "dependencies": {
+    "@clearview/shared": "0.1.0",
+    "@faker-js/faker": "10.6.0",
+    "@prisma/client": "7.10.1",
+    "pg": "8.23.1",
+    "tsx": "4.23.15"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "prisma": "7.10.1"
+  }
+}

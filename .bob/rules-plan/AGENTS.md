@@ -3,7 +3,11 @@
 - Triage runs before Evidence, so CRM vulnerability flags arrive late: handle via late-detection hard-stop (`VULN_LATE_DETECTION`).
 - Budget: 120 s total (20/30/30/30 + 10 orchestrator); timeout/failure -> one retry if time remains, then HITL `AGENT_FAILURE`.
 - Only MCP-T04 writes through MCP (audit trail); all other case-state writes go through the backend persistence layer. Agents never hold DB credentials.
+- Workspace dependency direction is one-way and enforced by ESLint + `check:graph`: `shared` <- `agents`, `db` <- `backend`; `frontend` -> `shared` only. The DET domain sits in `packages/shared` precisely to avoid an `agents` <-> `backend` cycle; don't move it back.
+- Postgres roles: `app_rw` (INSERT-only on `audit_logs`), `audit_writer`, `mcp_ro`, `eval_ro` (sole reader of the `ground_truth` schema). Audit chain relies on per-complaint advisory lock + unique `(complaint_id, seq)`.
 - Priority upgrades recompute `sla_due_at` from `received_at`, so upgraded cases may already be overdue by design.
-- Re-triage limited to 2 per case; third must escalate. `ESCALATED` is terminal (no investigations workflow).
+- Re-triage limited to 2 per case; third must escalate (`409 RETRIAGE_LIMIT_REACHED`). `ESCALATED` is terminal (no investigations workflow).
+- Dev auth is a role selector issuing claims; never design it as production identity.
+- TypeScript stays at 6.0.3 until typescript-eslint supports 7; Next.js is pinned at 16.4.6 by constitution 1.1.0 (changing stack needs an amendment).
 - First demo slice order: seeded complaint -> Triage/Evidence/Policy with recorded responses -> gate + verified audit chain -> 3 gold precedents -> Draft, STP dispatch, HITL queue, Workbench.
-- Unresolved before build: model ids exist in ICA gateway; confirm NC-1/NC-2/NC-3; real letter templates/banned phrases; Verint access method.
+- Unresolved before build: model ids exist in ICA gateway; confirm NC-1/NC-2/NC-3; real letter templates/banned phrases; Verint access method; no container engine installed on the planning machine.

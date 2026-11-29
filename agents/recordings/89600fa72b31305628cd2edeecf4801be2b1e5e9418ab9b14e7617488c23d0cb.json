@@ -1,0 +1,10 @@
+{
+  "output": {
+    "disp_rule": "DISP_1_4",
+    "outcome": "PARTIALLY_UPHELD",
+    "outcome_rationale": "DISP_1_4 applied; outcome PARTIALLY_UPHELD. Evidence: EV-CMP-100245-CAMS-01.",
+    "di_band": "MINOR",
+    "rule_match_score": "0.9500"
+  },
+  "model_id": "model-strong"
+}

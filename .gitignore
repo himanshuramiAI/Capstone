@@ -1,0 +1,26 @@
+# Secrets (never commit)
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+.next/
+coverage/
+*.tsbuildinfo
+
+# Generated evaluation report
+backend/tests/evaluation/report.md
+
+# Generated Prisma client
+db/src/generated/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+*.log
+.vscode/
+.idea/

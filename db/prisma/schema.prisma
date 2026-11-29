@@ -1,0 +1,395 @@
+// Prisma 7 schema for the entities in specs/001-complaints-swarm-slice/data-model.md.
+// Enums mirror packages/shared/src/domain/enums.ts (single source). Money is NUMERIC(12,2), confidence NUMERIC(5,4).
+// Roles, grants, triggers, CHECK constraints and the ground_truth schema live in the raw SQL migration 0001.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Channel {
+  CALL_CENTRE
+  BRANCH
+  MOBILE_APP
+  EMAIL
+  SOCIAL_MEDIA
+}
+
+enum CustomerTier {
+  STANDARD
+  PREMIER
+  WEALTH
+  SME
+}
+
+enum IssueCategory {
+  DUPLICATE_CHARGES_FEES
+  ATM_PAYMENT_FAILURE
+  UNAUTHORISED_TRANSACTION
+  MORTGAGE_LOAN_DISPUTE
+  ACCOUNT_CLOSURE_SWITCHING
+  DATA_PRIVACY
+}
+
+enum Priority {
+  P1
+  P2
+  P3
+}
+
+enum Sentiment {
+  NEGATIVE
+  NEUTRAL
+  POSITIVE
+}
+
+enum Source {
+  T24
+  CAMS
+  CRM
+  VERINT
+}
+
+enum SourceStatus {
+  AVAILABLE
+  EMPTY
+  UNAVAILABLE
+  NOT_REQUIRED
+}
+
+enum DispRule {
+  DISP_1_4
+  DISP_1_5
+  DISP_1_6
+}
+
+enum Outcome {
+  UPHELD
+  PARTIALLY_UPHELD
+  NOT_UPHELD
+}
+
+enum DiBand {
+  NONE
+  MINOR
+  MODERATE
+  SEVERE
+}
+
+enum Authority {
+  ANALYST
+  TEAM_LEAD
+  MANAGER
+  INTERNAL_OMBUDSMAN
+}
+
+enum ApprovalBasis {
+  SYSTEM_STP_AUTO
+  HUMAN_ANALYST
+  HUMAN_TEAM_LEAD
+  HUMAN_MANAGER
+  HUMAN_INTERNAL_OMBUDSMAN
+}
+
+enum Route {
+  STP
+  HITL
+}
+
+enum LetterType {
+  SRC
+  FINAL_RESPONSE
+}
+
+enum GateReason {
+  LOW_CONFIDENCE
+  REDRESS_OVER_150
+  VULNERABILITY
+  LEGAL_THREAT
+  DEADLINE_ALERT
+  NOT_UPHELD_REVIEW
+  AGENT_FAILURE
+  AUDIT_FAILURE
+  DISPATCH_FAILED
+  LETTER_COMPLIANCE_FAIL
+}
+
+enum CaseStatus {
+  RECEIVED
+  TRIAGED
+  EVIDENCED
+  POLICY_ASSESSED
+  DRAFTED
+  GATE_EVALUATED
+  STP_APPROVED
+  HITL_PENDING
+  IN_REVIEW
+  HUMAN_APPROVED
+  DISPATCHED
+  RETRIAGE_REQUESTED
+  ESCALATED
+  PIPELINE_FAILED
+}
+
+enum ReviewStatus {
+  PENDING
+  IN_REVIEW
+  APPROVED
+  ESCALATED
+  RETRIAGE_REQUESTED
+}
+
+enum MarkerSource {
+  TRIAGE
+  CRM
+  REVIEWER
+}
+
+enum ActorType {
+  AGENT
+  ORCHESTRATOR
+  SYSTEM
+  USER
+}
+
+enum ReviewActionType {
+  APPROVE
+  OVERRIDE
+  EDIT_LETTER
+  RETRIAGE
+  ESCALATE
+  REFUSED
+}
+
+model Customer {
+  customer_id            String      @id
+  tier                   CustomerTier
+  display_name           String
+  kyc_tier               String
+  preferred_channel      String
+  crm_vulnerability_flags String[]
+  prior_complaint_ids    String[]
+  account_ids            String[]
+  complaints             Complaint[]
+
+  @@map("customers")
+}
+
+model Complaint {
+  complaint_id              String        @id
+  customer_id               String
+  channel                   Channel
+  received_at               DateTime      @db.Timestamptz(6)
+  raw_text                  String
+  transcript_ref            String?
+  issue_category            IssueCategory?
+  intent_summary            String?
+  sentiment_score           Decimal?      @db.Decimal(3, 2)
+  sentiment_label           Sentiment?
+  priority                  Priority?
+  p1_triggers               String[]
+  sla_due_at                DateTime?     @db.Timestamptz(6)
+  src_due_at                DateTime?     @db.Timestamptz(6)
+  fca_final_response_due_at DateTime?     @db.Timestamptz(6)
+  deadline_alert            Boolean       @default(false)
+  legal_threat              Boolean       @default(false)
+  hardship_lockout          Boolean       @default(false)
+  repeat_within_90d         Boolean       @default(false)
+  status                    CaseStatus    @default(RECEIVED)
+  route                     Route?
+  gate_reasons              GateReason[]
+  composite_confidence      Decimal?      @db.Decimal(5, 4)
+  triage_confidence         Decimal?      @db.Decimal(5, 4)
+  total_redress             Decimal?      @db.Decimal(12, 2)
+  required_authority        Authority?
+  approval_basis            ApprovalBasis?
+  retriage_count            Int           @default(0)
+  created_at                DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at                DateTime      @default(now()) @updatedAt @db.Timestamptz(6)
+
+  customer             Customer           @relation(fields: [customer_id], references: [customer_id])
+  markers              ComplaintMarker[]
+  evidence_records     EvidenceRecord[]
+  policy_assessments   PolicyAssessment[]
+  redress_decisions    RedressDecision[]
+  human_reviews        HumanReview[]
+  letters              Letter[]
+
+  @@index([status])
+  @@index([priority])
+  @@map("complaints")
+}
+
+model ComplaintMarker {
+  id           Int          @id @default(autoincrement())
+  complaint_id String
+  marker_id    String
+  confidence   Decimal      @db.Decimal(5, 4)
+  source       MarkerSource
+  created_at   DateTime     @default(now()) @db.Timestamptz(6)
+  complaint    Complaint    @relation(fields: [complaint_id], references: [complaint_id])
+
+  @@unique([complaint_id, marker_id, source])
+  @@map("complaint_markers")
+}
+
+model EvidenceRecord {
+  evidence_id    String       @id
+  complaint_id   String
+  source         Source
+  status         SourceStatus
+  queried_at     DateTime     @db.Timestamptz(6)
+  latency_ms     Int
+  reference      String?
+  amount         Decimal?     @db.Decimal(12, 2)
+  posted_at      DateTime?    @db.Timestamptz(6)
+  description    String
+  window_limited Boolean      @default(false)
+  raw            Json
+  complaint      Complaint    @relation(fields: [complaint_id], references: [complaint_id])
+
+  @@unique([complaint_id, source, reference])
+  @@map("evidence_records")
+}
+
+model PolicyAssessment {
+  assessment_id     String     @id
+  complaint_id      String
+  disp_rule         DispRule
+  outcome           Outcome
+  outcome_rationale String
+  precedent_matches Json
+  rule_match_score  Decimal    @db.Decimal(5, 4)
+  policy_confidence Decimal    @db.Decimal(5, 4)
+  model_id          String
+  index_version     String
+  created_at        DateTime   @default(now()) @db.Timestamptz(6)
+  complaint         Complaint  @relation(fields: [complaint_id], references: [complaint_id])
+
+  @@map("policy_assessments")
+}
+
+model RedressDecision {
+  decision_id        String          @id
+  complaint_id       String
+  direct_loss        Decimal         @db.Decimal(12, 2)
+  di_band            DiBand
+  di_amount          Decimal         @db.Decimal(12, 2)
+  deprivation_days   Int             @default(0)
+  interest_amount    Decimal         @db.Decimal(12, 2)
+  total_redress      Decimal         @db.Decimal(12, 2)
+  required_authority Authority
+  approval_basis     ApprovalBasis?
+  approved_by        String?
+  override_of        String?
+  override_note      String?
+  created_at         DateTime        @default(now()) @db.Timestamptz(6)
+  complaint          Complaint       @relation(fields: [complaint_id], references: [complaint_id])
+  overrides          RedressDecision[] @relation("override")
+  overridden         RedressDecision?  @relation("override", fields: [override_of], references: [decision_id])
+
+  @@map("redress_decisions")
+}
+
+model HumanReview {
+  review_id          String        @id
+  complaint_id       String
+  queue_level        Authority
+  priority           Priority
+  reasons            GateReason[]
+  status             ReviewStatus  @default(PENDING)
+  assigned_role      Authority?
+  reviewer_id        String?
+  action             String?
+  justification_note String?
+  opened_at          DateTime      @db.Timestamptz(6)
+  closed_at          DateTime?     @db.Timestamptz(6)
+  sla_due_at         DateTime      @db.Timestamptz(6)
+  complaint          Complaint     @relation(fields: [complaint_id], references: [complaint_id])
+  actions            ReviewAction[]
+
+  @@map("human_reviews")
+}
+
+model ReviewAction {
+  action_id   String           @id
+  review_id   String
+  action_type ReviewActionType
+  actor_role  Authority
+  reviewer_id String
+  note        String?
+  created_at  DateTime         @default(now()) @db.Timestamptz(6)
+  review      HumanReview      @relation(fields: [review_id], references: [review_id])
+
+  @@map("review_actions")
+}
+
+model Letter {
+  letter_id              String     @id
+  complaint_id           String
+  version                Int
+  letter_type            LetterType
+  subject                String
+  body                   String
+  author                 String
+  compliance_checks      Json
+  draft_compliance_score Decimal    @db.Decimal(5, 4)
+  created_at             DateTime   @default(now()) @db.Timestamptz(6)
+  complaint              Complaint  @relation(fields: [complaint_id], references: [complaint_id])
+
+  @@unique([complaint_id, version])
+  @@map("letters")
+}
+
+model Notification {
+  notification_id String   @id
+  complaint_id    String
+  template        String
+  channel         String
+  recipient_ref   String
+  letter_id       String?
+  idempotency_key String   @unique
+  status          String
+  simulated       Boolean  @default(true)
+  sent_at         DateTime @db.Timestamptz(6)
+
+  @@map("notifications")
+}
+
+model Precedent {
+  precedent_id          String  @id
+  title                 String
+  disp_rule             DispRule
+  issue_category        IssueCategory
+  outcome               Outcome
+  facts                 String
+  direct_loss           Decimal @db.Decimal(12, 2)
+  di_band               DiBand
+  total_redress         Decimal @db.Decimal(12, 2)
+  vulnerability_markers String[]
+  synthetic             Boolean @default(true)
+  source_doc            String
+
+  @@map("precedents")
+}
+
+model AuditLog {
+  event_id     Int       @id @default(autoincrement())
+  complaint_id String
+  seq          Int
+  event_type   String
+  actor_type   ActorType
+  actor_id     String
+  actor_role   Authority?
+  payload      Json
+  occurred_at  DateTime  @db.Timestamptz(6)
+  prev_hash    String
+  hash         String
+
+  @@unique([complaint_id, seq])
+  @@map("audit_logs")
+}

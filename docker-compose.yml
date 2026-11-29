@@ -1,0 +1,183 @@
+# Clearview Complaints Swarm: local stack. Every published port is bound to 127.0.0.1 only.
+# NOTE: the registry.redhat.io image tags below need an authenticated `podman login registry.redhat.io`
+# and have not been pulled or built in this repository's CI yet (see specs/001-complaints-swarm-slice/research.md open items).
+#
+# Network design: services bind 127.0.0.1 inside their own network namespace (security policy: never 0.0.0.0). `mocks` and
+# `mcp` therefore share the `backend` network namespace (network_mode: service:backend), so the orchestrator reaches them
+# on 127.0.0.1 and nothing but the published 127.0.0.1 ports is reachable from outside.
+x-hardening: &hardening
+  read_only: true
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  user: "1001"
+  tmpfs:
+    - /tmp
+  mem_limit: 512m
+  cpus: 1.0
+  pids_limit: 256
+
+# Healthcheck for the services that share the backend network namespace: a TCP connect to their own loopback port.
+x-tcp-check: &tcp-check
+  interval: 5s
+  timeout: 3s
+  retries: 20
+
+x-app-env: &app-env
+  NODE_ENV: production
+  JWT_SIGNING_SECRET: ${JWT_SIGNING_SECRET:?set JWT_SIGNING_SECRET in .env}
+  MCP_SERVICE_TOKEN: ${MCP_SERVICE_TOKEN:?set MCP_SERVICE_TOKEN in .env}
+  MOCK_SERVICE_TOKEN: ${MOCK_SERVICE_TOKEN:?set MOCK_SERVICE_TOKEN in .env}
+  MODEL_MODE: ${MODEL_MODE:-replay}
+  MODEL_GATEWAY_URL: ${MODEL_GATEWAY_URL:-}
+  MODEL_GATEWAY_TOKEN: ${MODEL_GATEWAY_TOKEN:-}
+  MODEL_ID_FAST: ${MODEL_ID_FAST:-}
+  MODEL_ID_STRONG: ${MODEL_ID_STRONG:-}
+  DEV_AUTH_ENABLED: ${DEV_AUTH_ENABLED:-false}
+  CLOCK_MODE: ${CLOCK_MODE:-fixed}
+  CLOCK_FIXED_ANCHOR: ${CLOCK_FIXED_ANCHOR:-2026-03-02T09:00:00Z}
+  MOCK_LATENCY_MIN_MS: ${MOCK_LATENCY_MIN_MS:-0}
+  MOCK_LATENCY_MAX_MS: ${MOCK_LATENCY_MAX_MS:-0}
+  MOCK_FAULTS_ENABLED: ${MOCK_FAULTS_ENABLED:-false}
+  NOTIFY_FAILURE_RATE: ${NOTIFY_FAILURE_RATE:-0}
+  NOT_UPHELD_STP_ENABLED: ${NOT_UPHELD_STP_ENABLED:-false}
+  APP_RW_DATABASE_URL: postgresql://app_rw:${APP_RW_PASSWORD:?set APP_RW_PASSWORD in .env}@postgres:5432/clearview
+  AUDIT_WRITER_DATABASE_URL: postgresql://audit_writer:${AUDIT_WRITER_PASSWORD:?set AUDIT_WRITER_PASSWORD in .env}@postgres:5432/clearview
+  MCP_RO_DATABASE_URL: postgresql://mcp_ro:${MCP_RO_PASSWORD:?set MCP_RO_PASSWORD in .env}@postgres:5432/clearview
+
+services:
+  postgres:
+    image: registry.redhat.io/rhel9/postgresql-15:latest
+    environment:
+      POSTGRESQL_ADMIN_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRESQL_DATABASE: clearview
+      POSTGRESQL_USER: clearview_owner
+      POSTGRESQL_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    user: "26"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql
+    volumes:
+      - pgdata:/var/lib/pgsql/data
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 512
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U clearview_owner -d clearview"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # One-shot: applies the migration, enables the four least-privilege roles, seeds gold + hard-stop cases and precedents.
+  seed:
+    build:
+      context: .
+      dockerfile: db/Dockerfile
+      target: seed
+    environment:
+      MIGRATION_DATABASE_URL: postgresql://clearview_owner:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/clearview
+      APP_RW_PASSWORD: ${APP_RW_PASSWORD:?set APP_RW_PASSWORD in .env}
+      AUDIT_WRITER_PASSWORD: ${AUDIT_WRITER_PASSWORD:?set AUDIT_WRITER_PASSWORD in .env}
+      MCP_RO_PASSWORD: ${MCP_RO_PASSWORD:?set MCP_RO_PASSWORD in .env}
+      EVAL_RO_PASSWORD: ${EVAL_RO_PASSWORD:?set EVAL_RO_PASSWORD in .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    <<: *hardening
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: backend
+    environment:
+      <<: *app-env
+      BACKEND_PORT: "4000"
+    ports:
+      # The mocks and MCP servers share this network namespace, so their ports are published here too (127.0.0.1 only).
+      - "127.0.0.1:4000:4000"
+      - "127.0.0.1:4101:4101"
+      - "127.0.0.1:4102:4102"
+      - "127.0.0.1:4103:4103"
+      - "127.0.0.1:4104:4104"
+      - "127.0.0.1:4201:4201"
+      - "127.0.0.1:4202:4202"
+      - "127.0.0.1:4203:4203"
+      - "127.0.0.1:4204:4204"
+      # The Workbench shares this namespace as well, so it reaches the API on 127.0.0.1:4000 (never 0.0.0.0).
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    <<: *hardening
+
+  mocks:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: mocks
+    network_mode: "service:backend"
+    environment:
+      <<: *app-env
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    healthcheck:
+      <<: *tcp-check
+      test: ["CMD", "node", "-e", "const s=require('net').connect(4101,'127.0.0.1');s.on('connect',()=>process.exit(0));s.on('error',()=>process.exit(1))"]
+    <<: *hardening
+
+  mcp:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: mcp
+    network_mode: "service:backend"
+    environment:
+      <<: *app-env
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    healthcheck:
+      <<: *tcp-check
+      test: ["CMD", "node", "-e", "const s=require('net').connect(4201,'127.0.0.1');s.on('connect',()=>process.exit(0));s.on('error',()=>process.exit(1))"]
+    <<: *hardening
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    network_mode: "service:backend"
+    environment:
+      NODE_ENV: production
+      BACKEND_URL: http://127.0.0.1:4000
+      HOSTNAME: 127.0.0.1
+      PORT: "3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      <<: *tcp-check
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
+    # Next.js writes its incremental cache here; the root filesystem stays read-only.
+    tmpfs:
+      - /tmp
+      - /app/frontend/.next/cache
+    <<: *hardening
+
+volumes:
+  pgdata:

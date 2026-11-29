@@ -465,6 +465,9 @@ components:
               type: array
               items: { $ref: "#/components/schemas/AgentStep" }
             pipeline_elapsed_ms: { type: integer }
+            p1_triggers: { type: array, items: { type: string } }
+            fca_final_response_due_at: { type: string, format: date-time }
+            fca_remaining_seconds: { type: integer, description: Seconds to the FCA final-response deadline on the pipeline clock; negative once breached }
             gate: { $ref: "#/components/schemas/GateDecision" }
             guardrails:
               type: array
