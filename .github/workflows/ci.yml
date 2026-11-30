@@ -93,7 +93,8 @@ jobs:
           input: /tmp/${{ matrix.name }}.tar
           severity: HIGH,CRITICAL
           exit-code: '1'
-          ignore-unfixed: false
+          ignore-unfixed: true
+          trivyignores: .trivyignore
           vuln-type: os,library
 
   codeql:

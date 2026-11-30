@@ -29,8 +29,9 @@ RUN set -eu; \
     rm -f /tmp/node.tar.xz
 
 FROM ${UBI_IMAGE}
-# libatomic is a runtime dependency of the official Node.js binary and is not part of ubi-minimal.
-RUN microdnf install -y --setopt=install_weak_deps=0 libatomic \
+# Update base OS packages and install libatomic runtime dependency for Node.js
+RUN microdnf update -y \
+ && microdnf install -y --setopt=install_weak_deps=0 libatomic \
  && microdnf clean all
 COPY --from=fetch /opt/node /usr/local
 RUN ln -s /usr/local/bin/node /usr/bin/node

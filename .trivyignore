@@ -1,0 +1,20 @@
+# Trivy ignore list for unpatched upstream OS vulnerabilities with no vendor fix available
+# Red Hat UBI 9 Minimal (RHEL 9)
+
+# gpgme: double free in read_status() via crafted signature (no fixed version in RHEL 9)
+CVE-2026-129975
+
+# json-glib: infinite loop in json_path_query() with negative JSONPath slice step (no fixed version in RHEL 9)
+CVE-2026-120194
+
+# libzstd: Zstandard Information Disclosure via Uninitialized Buffer (no fixed version in RHEL 9)
+CVE-2026-124851
+
+# sqlite-libs: Denial of service via heap-based buffer overflow in FTS5 (no fixed version in RHEL 9)
+CVE-2026-119373
+
+# sqlite-libs: Arbitrary code execution via crafted session changesets (no fixed version in RHEL 9)
+CVE-2026-119379
+
+# sqlite-libs: Arbitrary command execution via .recover command (no fixed version in RHEL 9)
+CVE-2026-119586
