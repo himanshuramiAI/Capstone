@@ -249,7 +249,7 @@ Web application in one npm-workspaces monorepo (plan.md "Project Structure"): `b
 - [X] T114 [P] Add a performance check `backend/tests/evaluation/latency.eval.test.ts` asserting 95% of the 300 cases finish under 120 seconds in replay mode with simulated mock latency (SC-001)
 - [X] T115 [P] Write `README.md` at the repo root (prerequisites, one-command start, test commands, replay versus gateway mode, dev-auth warning that it is not production identity) and update `AGENTS.md` with the real build, lint and single-test commands (`npx vitest run <file> --project unit`)
 - [X] T116 Remove unused dependencies, run `npm audit --omit=dev`, resolve or document every finding of CVSS 4.0 or higher with the timelines in the security policy, and confirm `.env`, `node_modules` and `.bob/skills` are untracked in `git status` (user-decided: `.bob/skills` is intentionally tracked and pushed; `.gitignore` entry removed. `.env` and `node_modules` remain untracked; audit reports 0 vulnerabilities)
-- [ ] T117 Run the full `quickstart.md` validation from a clean checkout (steps 1 to 10) and record the outcome in `specs/001-complaints-swarm-slice/checklists/quickstart-validation.md`
+- [X] T117 Run the full `quickstart.md` validation from a clean checkout (steps 1 to 10) and record the outcome in `specs/001-complaints-swarm-slice/checklists/quickstart-validation.md`
 
 ---
 

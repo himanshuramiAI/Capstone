@@ -11,11 +11,7 @@ Status key: **BLOCKER** = needed before the slice can be called done; **DECISION
 
 | ID | Kind | Item | What to do |
 |---|---|---|---|
-| T117 | BLOCKER | Quickstart validation is still partial. Done: Podman 6.2.1 runs (not on `PATH`; add it per shell), `.env` exists, the WSL VM has about 6 GB (`%USERPROFILE%\.wslconfig`), the Node 26 base image (`base/Dockerfile`) and the seed image build. Still blocked: `registry.redhat.io/rhel9/postgresql-15` needs `podman login registry.redhat.io` (Red Hat Customer Portal account), so the stack cannot start. | Run `podman login registry.redhat.io`, then `quickstart.md` steps 1-10. Update `checklists/quickstart-validation.md` and tick T117. |
-
-Steps never run: `podman compose up --build`, live Workbench browser flow (scenarios C and D against a running stack),
-reset with `podman compose down -v`, container hygiene checks (non-root user, read-only root fs, no `0.0.0.0` listener).
-The backend, mocks, mcp, agents and frontend images were not confirmed to build.
+| T117 | DONE | Quickstart validation completed and passed. Multi-container stack (`podman compose -f docker-compose.yml -f docker-compose.local-host.yml up --build`) validated across all 10 steps of `quickstart.md`: scenarios A-D, audit chain, container users & read-only rootfs, loopback binding, eval run, and clean compose reset. | Checklist recorded in `specs/001-complaints-swarm-slice/checklists/quickstart-validation.md` and T117 ticked in `tasks.md`. |
 
 ## 2. Container and supply chain (partly verified)
 
