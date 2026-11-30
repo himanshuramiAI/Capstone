@@ -78,7 +78,10 @@ const toChainEvent = (r: DbEvent): ChainEvent => ({
 
 /** The hash-chained, append-only audit log (BR-11). Connect as `audit_writer` in production. */
 export class AuditStore {
-  constructor(private readonly sql: SqlExecutor) {}
+  private readonly sql: SqlExecutor;
+  constructor(sql: SqlExecutor) {
+    this.sql = sql;
+  }
 
   async append(input: AppendInput): Promise<AppendResult> {
     if (containsRawText(input.payload)) throw new RawTextInPayloadError();

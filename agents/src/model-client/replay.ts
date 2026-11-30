@@ -20,7 +20,10 @@ export const recordingKey = (agentId: string, promptVersion: string, input: unkn
 
 /** Replays recorded responses. Never calls out: a miss throws. */
 export class ReplayModelClient implements ModelClient {
-  constructor(private readonly dir: string) {}
+  private readonly dir: string;
+  constructor(dir: string) {
+    this.dir = dir;
+  }
 
   async complete<T>(req: CompleteRequest<T>): Promise<CompleteResult<T>> {
     const key = recordingKey(req.agent_id, req.prompt_version, req.input);

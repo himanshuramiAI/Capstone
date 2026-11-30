@@ -9,9 +9,11 @@ export class AgentOutputInvalidError extends Error {
 }
 
 export class RecordingMissingError extends Error {
-  constructor(readonly key: string) {
+  readonly key: string;
+  constructor(key: string) {
     super(`no recording for key ${key}`);
     this.name = 'RecordingMissingError';
+    this.key = key;
   }
 }
 

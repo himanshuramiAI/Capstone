@@ -38,9 +38,11 @@ const parseJsonContent = (content: unknown): unknown => {
  */
 export class GatewayModelClient implements ModelClient {
   private readonly endpoint: string;
+  private readonly cfg: GatewayConfig;
 
-  constructor(private readonly cfg: GatewayConfig) {
+  constructor(cfg: GatewayConfig) {
     if (!cfg.url.startsWith('https://')) throw new Error('model gateway must use https');
+    this.cfg = cfg;
     const base = cfg.url.replace(/\/+$/, '');
     this.endpoint = base.endsWith('/chat/completions') ? base : `${base}/chat/completions`;
   }

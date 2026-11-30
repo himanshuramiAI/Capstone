@@ -26,9 +26,11 @@ export interface TriageResult {
  * pipeline records AGENT_FAILED with this error class and routes the case to a human (AGENT_FAILURE).
  */
 export class InjectionSuspectedError extends Error {
-  constructor(readonly rule_ids: readonly string[]) {
+  readonly rule_ids: readonly string[];
+  constructor(rule_ids: readonly string[]) {
     super('complaint text looks like an instruction to the model');
     this.name = 'InjectionSuspectedError';
+    this.rule_ids = rule_ids;
   }
 }
 

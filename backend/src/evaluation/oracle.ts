@@ -8,7 +8,10 @@ type Input = Record<string, unknown>;
 const asInput = (v: unknown): Input => (v !== null && typeof v === 'object' ? (v as Input) : {});
 
 export class OracleModelClient implements ModelClient {
-  constructor(private readonly planFor: (complaintId: string) => ModelPlan | undefined = (id) => caseByComplaintId(id)?.plan) {}
+  private readonly planFor: (complaintId: string) => ModelPlan | undefined;
+  constructor(planFor: (complaintId: string) => ModelPlan | undefined = (id) => caseByComplaintId(id)?.plan) {
+    this.planFor = planFor;
+  }
 
   async complete<T>(req: CompleteRequest<T>): Promise<CompleteResult<T>> {
     const input = asInput(req.input);
