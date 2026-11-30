@@ -1,0 +1,20 @@
+# Local-only override for Podman on Windows/macOS (podman machine).
+#
+# Why: services bind 127.0.0.1 inside their container (security policy: never 0.0.0.0). A published port forwards to the
+# container's own address, not its loopback, so the host cannot reach a loopback-only listener. Putting the backend on the
+# VM's host network makes its 127.0.0.1 listeners reachable from Windows while still binding loopback only.
+# mocks, mcp and frontend already join the backend's network namespace (network_mode: service:backend).
+#
+# Use:  podman compose -f docker-compose.yml -f docker-compose.local-host.yml up --build -d
+# Not for CI or deployment: host networking removes the container network isolation.
+services:
+  postgres:
+    # Backend reaches Postgres on the VM loopback through this published port.
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  backend:
+    network_mode: host
+    ports: !reset []
+    extra_hosts:
+      - "postgres:127.0.0.1"

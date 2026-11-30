@@ -25,7 +25,8 @@ x-tcp-check: &tcp-check
   retries: 20
 
 x-app-env: &app-env
-  NODE_ENV: production
+  # The backend refuses DEV_AUTH_ENABLED=true under production, so the local quickstart sets APP_NODE_ENV=development in .env.
+  NODE_ENV: ${APP_NODE_ENV:-production}
   JWT_SIGNING_SECRET: ${JWT_SIGNING_SECRET:?set JWT_SIGNING_SECRET in .env}
   MCP_SERVICE_TOKEN: ${MCP_SERVICE_TOKEN:?set MCP_SERVICE_TOKEN in .env}
   MOCK_SERVICE_TOKEN: ${MOCK_SERVICE_TOKEN:?set MOCK_SERVICE_TOKEN in .env}
@@ -58,9 +59,12 @@ services:
       - "127.0.0.1:5432:5432"
     user: "26"
     read_only: true
+    # The Red Hat image writes $HOME/passwd (nss_wrapper UID mapping) at startup, so $HOME must be writable on a read-only root.
+    # The pgdata volume below is mounted on top of this tmpfs, so the database files stay persistent.
     tmpfs:
       - /tmp
       - /var/run/postgresql
+      - /var/lib/pgsql
     volumes:
       - pgdata:/var/lib/pgsql/data
     cap_drop:
@@ -83,7 +87,9 @@ services:
       dockerfile: db/Dockerfile
       target: seed
     environment:
-      MIGRATION_DATABASE_URL: postgresql://clearview_owner:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/clearview
+      # The migration creates the four least-privilege roles (CREATE ROLE), which needs the admin account; this one-shot
+      # container is the only user of it. The application services connect as their own INSERT/SELECT-limited roles.
+      MIGRATION_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/clearview
       APP_RW_PASSWORD: ${APP_RW_PASSWORD:?set APP_RW_PASSWORD in .env}
       AUDIT_WRITER_PASSWORD: ${AUDIT_WRITER_PASSWORD:?set AUDIT_WRITER_PASSWORD in .env}
       MCP_RO_PASSWORD: ${MCP_RO_PASSWORD:?set MCP_RO_PASSWORD in .env}
