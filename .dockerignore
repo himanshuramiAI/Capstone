@@ -12,5 +12,7 @@ specs
 process-studio
 *.pptx
 *.log
+# Tests are type-checked by the root `npm run typecheck`; the image build does not install vitest, so next build must not see them.
+frontend/tests
 **/.next
 **/dist

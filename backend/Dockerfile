@@ -2,10 +2,9 @@
 # Multi-stage build for the backend, mocks and mcp services (one image per target stage).
 # Build context is the repository root so packages/shared, agents and db are available (T119).
 #
-# NODE_IMAGE: UBI 9 minimal Node.js image from registry.redhat.io. The exact tag for Node 26 has NOT been confirmed
-# against the registry (authenticated access was not available); see specs/001-complaints-swarm-slice/research.md open
-# items. Override with --build-arg NODE_IMAGE=... once the tag is confirmed.
-ARG NODE_IMAGE=registry.redhat.io/ubi9/nodejs-26-minimal:latest
+# NODE_IMAGE: Node 26 on UBI 9 minimal, built locally from base/Dockerfile (Red Hat publishes no nodejs-26 image yet).
+# Build it first: podman build -t localhost/clearview-node:26 -f base/Dockerfile base
+ARG NODE_IMAGE=localhost/clearview-node:26
 
 FROM ${NODE_IMAGE} AS build
 USER 0
@@ -28,8 +27,8 @@ COPY context-studio context-studio
 # Common runtime stage: no package manager, non-root, nothing writable at runtime except tmpfs mounted by compose.
 FROM ${NODE_IMAGE} AS runtime
 USER 0
-RUN rm -f /usr/bin/microdnf /usr/bin/dnf /usr/bin/yum /usr/bin/npm /usr/bin/npx 2>/dev/null; \
-    rm -rf /var/cache/* /usr/lib/node_modules/npm 2>/dev/null; true
+RUN rm -f /usr/bin/microdnf /usr/bin/dnf /usr/bin/yum /usr/bin/npm /usr/bin/npx /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack 2>/dev/null; \
+    rm -rf /var/cache/* /usr/lib/node_modules/npm /usr/local/lib/node_modules 2>/dev/null; true
 WORKDIR /app
 COPY --from=build --chown=1001:0 /app /app
 ENV NODE_ENV=production

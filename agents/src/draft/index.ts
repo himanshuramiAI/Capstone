@@ -1,10 +1,10 @@
-// AGT-04 Draft. The model writes tone and structure only. Redress figures, the complaint reference, the outcome and the FOS
+﻿// AGT-04 Draft. The model writes tone and structure only. Redress figures, the complaint reference, the outcome and the FOS
 // rights paragraph are inserted by code from the decision, so the letter can never disagree with the numbers (C3).
 import { redressLine, runLetterChecklist, type ChecklistResult, type LetterType, type Outcome } from '@clearview/shared';
 import { AGENT_BUDGET_MS, loadPrompt, type AgentDeps } from '../common.ts';
 import { draftModelSchema } from '../schemas.ts';
 
-export const DRAFT_PROMPT_VERSION = 'draft.v1';
+export const DRAFT_PROMPT_VERSION = 'draft.v2';
 
 export interface DraftDecision {
   direct_loss: string;
@@ -40,6 +40,13 @@ export const letterTypeFor = (asOf: string, srcDueAt: string): LetterType => (Da
 export const FOS_PARAGRAPH =
   'If you are not happy with this response you may refer your complaint to the Financial Ombudsman Service within 6 months of our final response, or if we have not responded within 8 weeks.';
 
+/**
+ * AI-use disclosure and the right to a person's review. Inserted by code, never written by the model. [synthesized] wording:
+ * Compliance must approve the final text before real use (OPEN-ITEMS, decision 4).
+ */
+export const AI_TRANSPARENCY_PARAGRAPH =
+  'We used automated tools to help prepare this response, and our staff review it under our complaints procedure. You can ask at any time for a member of our team to look at your complaint again.';
+
 export const draftModelInput = (i: DraftInput, type: LetterType) => ({
   complaint_id: i.complaint_id,
   letter_type: type,
@@ -58,7 +65,7 @@ export const assembleBody = (
   if (i.vulnerable && m.support_paragraph) parts.push(m.support_paragraph);
   if (i.decision.total_redress !== '0.00') parts.push(redressLine(i.decision));
   parts.push(type === 'SRC' ? 'This letter is our summary resolution communication.' : 'This letter is our final response.');
-  parts.push(FOS_PARAGRAPH, m.closing);
+  parts.push(FOS_PARAGRAPH, AI_TRANSPARENCY_PARAGRAPH, m.closing);
   return parts.join('\n\n');
 };
 
@@ -69,7 +76,7 @@ export const runDraft = async (deps: AgentDeps, i: DraftInput, timeoutMs: number
     prompt_version: DRAFT_PROMPT_VERSION,
     input: draftModelInput(i, type),
     schema: draftModelSchema,
-    system_prompt: loadPrompt('draft.v1.md'),
+    system_prompt: loadPrompt('draft.v2.md'),
     model_id: deps.models.strong,
     timeout_ms: timeoutMs,
   });

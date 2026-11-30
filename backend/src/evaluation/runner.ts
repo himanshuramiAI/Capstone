@@ -45,10 +45,12 @@ export const readTruth = (sql: SqlExecutor): Promise<Truth[]> =>
 
 export const readActual = async (sql: SqlExecutor): Promise<Actual[]> => {
   const complaints = await sql.query<Omit<Actual, 'outcome' | 'triage_markers' | 'all_markers'>>(
-    `SELECT complaint_id, issue_category::text AS issue_category, priority::text AS priority, deadline_alert, legal_threat,
-            route::text AS route, total_redress::text AS total_redress, required_authority::text AS required_authority,
-            status::text AS status
-     FROM complaints ORDER BY complaint_id`,
+    `SELECT c.complaint_id, c.channel::text AS channel, cu.tier::text AS customer_tier,
+            c.composite_confidence::text AS composite_confidence,
+            c.issue_category::text AS issue_category, c.priority::text AS priority, c.deadline_alert, c.legal_threat,
+            c.route::text AS route, c.total_redress::text AS total_redress, c.required_authority::text AS required_authority,
+            c.status::text AS status
+     FROM complaints c JOIN customers cu ON cu.customer_id = c.customer_id ORDER BY c.complaint_id`,
   );
   const outcomes = await sql.query<{ complaint_id: string; outcome: string }>(
     `SELECT DISTINCT ON (complaint_id) complaint_id, outcome::text AS outcome

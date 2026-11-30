@@ -63,7 +63,7 @@ The £48 cost-per-case and 7–10 day resolution baselines are As-Is metrics (`s
 | Backend and orchestrator language | TypeScript on Node.js. The user allowed Python (FastAPI) or Node.js; Node is chosen because Prisma ORM is committed and shares the language with Next.js `[inferred]` | Default for MVP |
 | Database / ORM | PostgreSQL 15 with Prisma ORM | Project context + Decided by user |
 | Agent runtime / MCP hosting | ICA Agentic Studio MCP servers | Decided by user |
-| Models | `claude-opus-4-8` and `claude-advantage-assist` (identifiers as given by the user). Assignment: advantage-assist for Triage and Evidence, opus for Policy and Draft `[inferred]` | Decided by user (models); Default for MVP (assignment) |
+| Models | `gemini-3.7-flash` (fast) and `claude-sonnet-5-5` (strong), replacing `claude-advantage-assist` and `claude-opus-4-8`, which are not in the gateway model list (user-decided). Assignment: fast for Triage and Evidence, strong for Policy and Draft `[inferred]` | Decided by user (models); Default for MVP (assignment) |
 | Testing | Vitest (Pytest only if Python components are added) plus the 300-case ground-truth suite | Decided by user |
 | Containers | docker-compose bringing up database, backend, frontend, mock integrations and MCP endpoints with one command; seed runs on first start `[inferred]` | Decided by user (compose); Default for MVP (one-command seed) |
 | Repository | Single monorepo, folders listed in scope decisions | Decided by user |
@@ -74,6 +74,6 @@ The £48 cost-per-case and 7–10 day resolution baselines are As-Is metrics (`s
 ## 7. Risks the downstream method must plan around
 
 - **Latency:** four sequential LLM-backed agents against a 120 s ceiling. Opus-class models on Policy and Draft are the main risk. Mitigations: parallel source queries in Evidence, bounded retries, per-agent timeouts, and a deterministic fallback to HITL on timeout.
-- **Model identifiers:** `claude-opus-4-8` and `claude-advantage-assist` must exist in the target ICA gateway catalog. `open-question`: confirm before the first integration run; the model id must be configuration, not code.
+- **Model identifiers:** `gemini-3.7-flash` and `claude-sonnet-5-5` exist in the ICA gateway model list. `open-question`: confirm a live chat call before the first integration run; the model id must be configuration, not code.
 - **No blueprint:** HITL specification, MCP schemas and agent I/O are synthesized. Treat them as proposals open to change by stakeholders.
 - **Composite confidence calibration:** the formula is user-defined, but component scoring methods are `[inferred]`. A poorly calibrated component can make STP unreachable or unsafe. The ground-truth suite is the calibration instrument.

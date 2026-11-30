@@ -1,0 +1,14 @@
+{
+  "output": {
+    "issue_category": "UNAUTHORISED_TRANSACTION",
+    "intent_summary": "Customer reports a card payment they did not make and asks for the unauthorised payment to be refunded. Part of the charge is refunded and part matches the account terms",
+    "intent_confidence": "0.9400",
+    "sentiment_score": -0.4,
+    "markers": [],
+    "possible_markers": [],
+    "vulnerability_screen_confidence": "0.9500",
+    "legal_threat": false,
+    "hardship_lockout": false
+  },
+  "model_id": "model-fast"
+}

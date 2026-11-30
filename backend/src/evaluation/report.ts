@@ -18,6 +18,10 @@ export interface Truth {
 
 export interface Actual {
   complaint_id: string;
+  channel: string;
+  customer_tier: string;
+  /** Decimal text with 4 places (e.g. "0.9012"), or null when no confidence was computed. */
+  composite_confidence: string | null;
   issue_category: string | null;
   priority: string | null;
   deadline_alert: boolean;
@@ -69,6 +73,21 @@ export interface GateResults {
   category_agreement: Ratio;
 }
 
+export interface FairnessRow {
+  group: string;
+  cases: number;
+  stp: Ratio;
+  /** Mean composite confidence in ten-thousandths (integer, half-up); null when no case has a value. */
+  mean_confidence_e4: number | null;
+  marker_recall: Ratio;
+}
+
+export interface FairnessSlice {
+  by_channel: FairnessRow[];
+  by_tier: FairnessRow[];
+  by_marker: FairnessRow[];
+}
+
 export const GOLD_REDRESS: ReadonlyArray<readonly [string, string]> = [
   ['CMP-GOLD-0412', '60.00'],
   ['CMP-GOLD-1189', '400.00'],
@@ -88,6 +107,45 @@ export const atLeast = (r: Ratio, pct: number): boolean => r.hit * 100 >= r.tota
 const bump = (m: Record<string, Record<string, number>>, row: string, col: string): void => {
   const r = (m[row] ??= {});
   r[col] = (r[col] ?? 0) + 1;
+};
+
+const toE4 = (s: string): number => {
+  const [whole = '0', frac = ''] = s.split('.');
+  return Number(whole) * 10_000 + Number(frac.padEnd(4, '0').slice(0, 4));
+};
+
+const fairnessRow = (group: string, members: Array<{ t: Truth; a: Actual }>): FairnessRow => {
+  const confs = members.flatMap((m) => (m.a.composite_confidence === null ? [] : [toE4(m.a.composite_confidence)]));
+  const sum = confs.reduce((x, y) => x + y, 0);
+  return {
+    group,
+    cases: members.length,
+    stp: { hit: members.filter((m) => m.a.route === 'STP').length, total: members.length },
+    mean_confidence_e4: confs.length === 0 ? null : Math.floor((sum * 2 + confs.length) / (confs.length * 2)),
+    marker_recall: {
+      hit: members.reduce((n, m) => n + m.t.vulnerability_markers.filter((x) => m.a.all_markers.includes(x)).length, 0),
+      total: members.reduce((n, m) => n + m.t.vulnerability_markers.length, 0),
+    },
+  };
+};
+
+/** Outcome-parity view by channel, customer tier and marker type. Report only: it informs a fairness review, it is not a gate. */
+export const computeFairness = (d: EvaluationData): FairnessSlice => {
+  const actual = new Map(d.actual.map((a) => [a.complaint_id, a]));
+  const pairs = d.truth.flatMap((t) => {
+    const a = actual.get(t.complaint_id);
+    return a ? [{ t, a }] : [];
+  });
+  const groupBy = (key: (p: { t: Truth; a: Actual }) => string[]): FairnessRow[] => {
+    const buckets = new Map<string, Array<{ t: Truth; a: Actual }>>();
+    for (const p of pairs) for (const k of key(p)) buckets.set(k, [...(buckets.get(k) ?? []), p]);
+    return [...buckets.keys()].sort().map((k) => fairnessRow(k, buckets.get(k) ?? []));
+  };
+  return {
+    by_channel: groupBy((p) => [p.a.channel]),
+    by_tier: groupBy((p) => [p.a.customer_tier]),
+    by_marker: groupBy((p) => p.t.vulnerability_markers),
+  };
 };
 
 export const computeGates = (d: EvaluationData): GateResults => {
@@ -178,7 +236,29 @@ export const verdicts = (g: GateResults): Array<{ gate: string; value: string; p
   { gate: 'Three gold cases exact', value: g.gold.map((x) => `${x.complaint_id}=${x.actual ?? 'none'}`).join(', '), pass: g.gold.every((x) => x.exact) },
 ];
 
-export const renderReport = (g: GateResults): string => {
+const e4 = (v: number | null): string => (v === null ? 'n/a' : `${Math.floor(v / 10_000)}.${String(v % 10_000).padStart(4, '0')}`);
+
+const fairnessTable = (label: string, rows: FairnessRow[]): string => {
+  const head = `| ${label} | Cases | STP rate | Mean composite confidence | Marker recall |\n|---|---|---|---|---|`;
+  const body = rows.map((r) => `| ${r.group} | ${r.cases} | ${pct(r.stp)} | ${e4(r.mean_confidence_e4)} | ${pct(r.marker_recall)} |`);
+  return [head, ...body].join('\n');
+};
+
+export const renderFairness = (f: FairnessSlice): string =>
+  [
+    '## Fairness slice (report only, not a gate)',
+    '',
+    'Outcome parity across groups. A large gap is a prompt for human review, not an automatic failure. All data is synthetic.',
+    '',
+    fairnessTable('Channel', f.by_channel),
+    '',
+    fairnessTable('Customer tier', f.by_tier),
+    '',
+    fairnessTable('Vulnerability marker (cases carrying it)', f.by_marker),
+    '',
+  ].join('\n');
+
+export const renderReport = (g: GateResults, fairness?: FairnessSlice): string => {
   const rows = verdicts(g).map((v) => `| ${v.gate} | ${v.value} | ${v.pass ? 'PASS' : 'FAIL'} |`);
   const mism = g.deterministic_mismatches.slice(0, 20).map((m) => `- ${m.complaint_id}: ${m.fields.join(', ')}`);
   return [
@@ -204,6 +284,7 @@ export const renderReport = (g: GateResults): string => {
     '',
     pct(g.category_agreement),
     '',
+    ...(fairness ? [renderFairness(fairness)] : []),
     ...(mism.length > 0 ? ['## First deterministic mismatches', '', ...mism, ''] : []),
   ].join('\n');
 };

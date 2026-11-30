@@ -6,10 +6,10 @@ All four agents and the orchestrator are in scope with status **build**. The sou
 
 | ID | Name | Status | Type | Model (inferred assignment) | Time budget (inferred) |
 |---|---|---|---|---|---|
-| AGT-01 | Triage Agent | build | LLM proposes, DET assigns priority and clocks | claude-advantage-assist | 20 s |
-| AGT-02 | Evidence Agent | build | DET queries in parallel, LLM summarises | claude-advantage-assist | 30 s |
-| AGT-03 | Policy Agent | build | LLM matches rule and proposes outcome, DET calculates redress and gate inputs | claude-opus-4-8 | 30 s |
-| AGT-04 | Draft Agent | build | LLM drafts, DET runs compliance checklist | claude-opus-4-8 | 30 s |
+| AGT-01 | Triage Agent | build | LLM proposes, DET assigns priority and clocks | gemini-3.7-flash (fast tier, user-decided) | 20 s |
+| AGT-02 | Evidence Agent | build | DET queries in parallel, LLM summarises | gemini-3.7-flash (fast tier, user-decided) | 30 s |
+| AGT-03 | Policy Agent | build | LLM matches rule and proposes outcome, DET calculates redress and gate inputs | claude-sonnet-5-5 (strong tier, user-decided) | 30 s |
+| AGT-04 | Draft Agent | build | LLM drafts, DET runs compliance checklist | claude-sonnet-5-5 (strong tier, user-decided) | 30 s |
 | ORC-01 | Pipeline Orchestrator | build | DET | none | 10 s overhead |
 
 Total budget 120 s `[inferred]` split, matching the user-decided target of under 2 minutes. Each agent has a hard timeout equal to its budget plus one retry only if time remains. A timeout or failure ends the pipeline early with route `HITL`, reason `AGENT_FAILURE`.

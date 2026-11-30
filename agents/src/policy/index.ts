@@ -1,4 +1,4 @@
-// AGT-03 Policy. The model matches the DISP rule, proposes the outcome and D&I band and writes the rationale. Code (never the
+﻿// AGT-03 Policy. The model matches the DISP rule, proposes the outcome and D&I band and writes the rationale. Code (never the
 // model) calculates redress, interest, required authority and policy confidence, so the model cannot change an amount.
 import {
   calculateRedress,
@@ -17,7 +17,7 @@ import { AGENT_BUDGET_MS, asArray, asRecord, ensureCitations, loadPrompt, str, t
 import { policyModelSchema } from '../schemas.ts';
 import type { LossCandidate } from '../evidence/index.ts';
 
-export const POLICY_PROMPT_VERSION = 'policy.v1';
+export const POLICY_PROMPT_VERSION = 'policy.v2';
 
 /** Thrown when MCP-T02 cannot be reached: a precedent cannot be confirmed, so the case goes to a human (AGENT_FAILURE). */
 export class PrecedentIndexUnavailableError extends Error {
@@ -102,7 +102,7 @@ export const runPolicy = async (deps: AgentDeps, i: PolicyInput, timeoutMs: numb
   const context = precedents
     .map((p) => `${p.precedent_id} (outcome ${p.outcome}, similarity ${(p.similarity / 10000).toFixed(4)})`)
     .join('; ');
-  const system_prompt = `${loadPrompt('policy.v1.md')}\n\nRetrieved precedents (synthetic): ${context || 'none above the similarity floor'}`;
+  const system_prompt = `${loadPrompt('policy.v2.md')}\n\nRetrieved precedents (synthetic): ${context || 'none above the similarity floor'}`;
 
   const out = await deps.model.complete({
     agent_id: 'AGT-03',

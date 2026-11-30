@@ -221,6 +221,8 @@ model Complaint {
 
   @@index([status])
   @@index([priority])
+  @@index([customer_id])
+  @@index([received_at])
   @@map("complaints")
 }
 
@@ -270,6 +272,7 @@ model PolicyAssessment {
   created_at        DateTime   @default(now()) @db.Timestamptz(6)
   complaint         Complaint  @relation(fields: [complaint_id], references: [complaint_id])
 
+  @@index([complaint_id])
   @@map("policy_assessments")
 }
 
@@ -292,6 +295,8 @@ model RedressDecision {
   overrides          RedressDecision[] @relation("override")
   overridden         RedressDecision?  @relation("override", fields: [override_of], references: [decision_id])
 
+  @@index([complaint_id])
+  @@index([override_of])
   @@map("redress_decisions")
 }
 
@@ -312,6 +317,8 @@ model HumanReview {
   complaint          Complaint     @relation(fields: [complaint_id], references: [complaint_id])
   actions            ReviewAction[]
 
+  @@index([complaint_id])
+  @@index([status, queue_level])
   @@map("human_reviews")
 }
 
@@ -325,6 +332,7 @@ model ReviewAction {
   created_at  DateTime         @default(now()) @db.Timestamptz(6)
   review      HumanReview      @relation(fields: [review_id], references: [review_id])
 
+  @@index([review_id])
   @@map("review_actions")
 }
 
@@ -357,6 +365,7 @@ model Notification {
   simulated       Boolean  @default(true)
   sent_at         DateTime @db.Timestamptz(6)
 
+  @@index([complaint_id])
   @@map("notifications")
 }
 

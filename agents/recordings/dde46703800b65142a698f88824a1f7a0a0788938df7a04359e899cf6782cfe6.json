@@ -1,0 +1,10 @@
+{
+  "output": {
+    "disp_rule": "DISP_1_5",
+    "outcome": "UPHELD",
+    "outcome_rationale": "DISP_1_5 applied; outcome UPHELD. Evidence: EV-CMP-100129-T24-01.",
+    "di_band": "MINOR",
+    "rule_match_score": "0.9500"
+  },
+  "model_id": "model-strong"
+}

@@ -1,0 +1,12 @@
+{
+  "output": {
+    "loss_refs": [
+      "AUTH-100028-01"
+    ],
+    "deprived_of_funds": false,
+    "deprivation_days": 0,
+    "high_risk_merchant_seen": true,
+    "evidence_summary": "Sources reviewed: T24 AVAILABLE, CAMS AVAILABLE, CRM AVAILABLE. Evidence: EV-CMP-100028-T24, EV-CMP-100028-CAMS, EV-CMP-100028-CRM."
+  },
+  "model_id": "model-fast"
+}

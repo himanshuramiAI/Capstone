@@ -35,6 +35,7 @@ export default [
         'backend/tests/integration/**/*.test.ts',
         'backend/tests/security/**/*.test.ts',
         'db/tests/roles.test.ts',
+        'db/tests/lookup-indexes.test.ts',
         'db/tests/ground-truth-isolation.test.ts',
       ],
       environment: 'node',

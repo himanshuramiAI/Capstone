@@ -32,7 +32,9 @@ jobs:
     runs-on: ubuntu-latest
     needs: verify
     env:
-      NODE_IMAGE: registry.redhat.io/ubi9/nodejs-26-minimal:latest
+      # Red Hat publishes no nodejs-26 image yet; the Node 26 base is built from the signed UBI 9 minimal image (base/Dockerfile).
+      UBI_IMAGE: registry.redhat.io/ubi9/ubi-minimal:latest
+      NODE_IMAGE: localhost/clearview-node:26
     strategy:
       fail-fast: false
       matrix:
@@ -68,13 +70,15 @@ jobs:
             }
           }
           EOF
-          skopeo copy --policy /tmp/policy.json "docker://${NODE_IMAGE}" "oci:/tmp/base-image:verified"
+          skopeo copy --policy /tmp/policy.json "docker://${UBI_IMAGE}" "oci:/tmp/base-image:verified"
+      - name: Build the Node 26 base image
+        run: podman build --build-arg UBI_IMAGE="${UBI_IMAGE}" -t "${NODE_IMAGE}" -f base/Dockerfile base
       - name: Build the image
         run: podman build --build-arg NODE_IMAGE="${NODE_IMAGE}" -f "${{ matrix.dockerfile }}" --target "${{ matrix.target }}" -t "clearview-${{ matrix.name }}:ci" .
       - name: Export the image for scanning
         run: podman save --format docker-archive -o "/tmp/${{ matrix.name }}.tar" "clearview-${{ matrix.name }}:ci"
       - name: Scan the image (fail on CVSS 7.0 or higher)
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           input: /tmp/${{ matrix.name }}.tar
           severity: HIGH,CRITICAL

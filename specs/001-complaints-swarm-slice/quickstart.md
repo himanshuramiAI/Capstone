@@ -6,8 +6,9 @@ Validation guide for the finished slice. It is a run and check guide only; imple
 ## Prerequisites
 
 - Node.js 26.x and npm 11 or newer (checked: 26.13.1 installed).
-- A container engine with compose support: Docker Engine or Podman (**not installed on the planning machine; install one before step 2**).
-- Registry access to `registry.redhat.io` (`podman login registry.redhat.io` or `docker login registry.redhat.io`).
+- Podman v5 or newer with compose support (**not installed on the planning machine; install it before step 2**). On Windows run
+  `podman machine init` then `podman machine start`. `podman compose` needs a compose provider (`podman-compose` or `docker-compose`) on the PATH.
+- Registry access to `registry.redhat.io` (`podman login registry.redhat.io`).
 - No model gateway is needed for validation: replay mode is the default.
 
 ## 1. Configure
@@ -25,7 +26,7 @@ Generate secrets with `node -e "console.log(require('crypto').randomBytes(32).to
 ## 2. Start everything with one command
 
 ```powershell
-docker compose up --build        # or: podman compose up --build
+podman compose up --build
 ```
 
 Expected: PostgreSQL healthy, migrations applied, seed job exits 0 after inserting 300 complaints (all `RECEIVED`),
@@ -100,13 +101,13 @@ route and authority; p95 latency under 120 s; all 300 audit chains valid; three 
 
 ## 9. Security and hygiene checks before sign-off
 
-- `git status` shows no `.env`, no `node_modules`, no `.bob/skills` committed.
-- `docker compose ps` (or `podman ps`) shows every container running as a non-root user with a read-only root filesystem.
+- `git status` shows no `.env` and no `node_modules` committed. (`.bob/skills` is intentionally tracked; user-decided under T116.)
+- `podman ps` shows every container running; `podman inspect --format '{{.Config.User}} {{.HostConfig.ReadonlyRootfs}}' <container>` shows a non-root user and `true` for each.
 - `Get-NetTCPConnection -State Listen | Where-Object LocalPort -in 3000,4000,4101,4102,4103,4104,4201,4202,4203,4204,5432` shows `127.0.0.1` only, never `0.0.0.0`.
 - `npm audit --omit=dev` reports no high or critical findings; the dependency scan in CI is green.
 
 ## 10. Reset
 
 ```powershell
-docker compose down -v      # removes the database volume; the next `up` reseeds identically
+podman compose down -v      # removes the database volume; the next `up` reseeds identically
 ```

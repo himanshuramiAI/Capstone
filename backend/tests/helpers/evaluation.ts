@@ -2,7 +2,13 @@
 // truth is read only through an `eval_ro` executor; nothing is written to application tables by the evaluation itself.
 import { loadSuite } from '@clearview/db/suite';
 import { runEvaluation } from '../../src/evaluation/runner.ts';
-import { computeGates, renderReport, type EvaluationData, type GateResults } from '../../src/evaluation/report.ts';
+import {
+  computeFairness,
+  computeGates,
+  renderReport,
+  type EvaluationData,
+  type GateResults,
+} from '../../src/evaluation/report.ts';
 import { pgliteExecutor } from './pglite.ts';
 import { startStack, type Stack } from './stack.ts';
 
@@ -28,5 +34,5 @@ export const runSuite = async (o: { mockLatencyMs?: { min: number; max: number }
     concurrency: o.concurrency ?? 4,
   });
   const gates = computeGates(data);
-  return { stack, data, gates, report: renderReport(gates) };
+  return { stack, data, gates, report: renderReport(gates, computeFairness(data)) };
 };

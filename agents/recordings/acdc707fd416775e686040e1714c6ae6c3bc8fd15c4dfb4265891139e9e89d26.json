@@ -1,0 +1,12 @@
+{
+  "output": {
+    "loss_refs": [
+      "FEE-100022-01B"
+    ],
+    "deprived_of_funds": false,
+    "deprivation_days": 0,
+    "high_risk_merchant_seen": false,
+    "evidence_summary": "Sources reviewed: T24 AVAILABLE, CRM AVAILABLE, VERINT UNAVAILABLE. Evidence: EV-CMP-100022-T24, EV-CMP-100022-CRM, EV-CMP-100022-VERINT."
+  },
+  "model_id": "model-fast"
+}

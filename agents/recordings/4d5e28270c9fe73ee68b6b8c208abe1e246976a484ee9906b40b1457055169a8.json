@@ -1,0 +1,20 @@
+{
+  "output": {
+    "issue_category": "DUPLICATE_CHARGES_FEES",
+    "intent_summary": "Customer reports a duplicate overdraft fee charged twice and asks for the repeated fee to be refunded. A bank error was found and the loss is refunded",
+    "intent_confidence": "0.9400",
+    "sentiment_score": -0.4,
+    "markers": [
+      {
+        "marker_id": "VULN-12",
+        "confidence": "0.9300",
+        "evidence_snippet": "I do not use the internet or any apps and only deal with the bank by phone or post."
+      }
+    ],
+    "possible_markers": [],
+    "vulnerability_screen_confidence": "0.9500",
+    "legal_threat": false,
+    "hardship_lockout": false
+  },
+  "model_id": "model-fast"
+}

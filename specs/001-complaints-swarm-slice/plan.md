@@ -32,7 +32,7 @@ Not used on purpose: decimal.js, seedrandom and date-fns-tz (no release in over 
 
 **Testing**: Vitest 5 for unit, contract and integration; the 300-case ground-truth suite is a Vitest project run in replay mode; Playwright for three workbench journeys.
 
-**Target Platform**: Linux containers via docker-compose (or podman compose) on a developer machine; no production deployment. Neither docker nor podman is installed on the current machine (see quickstart prerequisites).
+**Target Platform**: Linux containers via `podman compose` (reading the standard `docker-compose.yml`) on a developer machine; no production deployment. Podman is not installed on the current machine (see quickstart prerequisites).
 
 **Project Type**: web application (Next.js frontend plus Node backend, agents, database and shared-domain packages) in one npm-workspaces monorepo. Dependency direction (no cycles): `packages/shared` imports nothing in the workspace; `agents` and `db` import `shared` only; `backend` imports `shared`, `agents`, the `db` fixtures subpath and the generated Prisma client subpath of `db`; `frontend` imports `shared` only (enums plus the pure `letter-checklist.ts` and `authority.ts` functions; never `agents`, `backend` or `db`).
 

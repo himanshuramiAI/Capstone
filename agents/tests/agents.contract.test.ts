@@ -2,6 +2,7 @@
 // Promise.allSettled so one failed source never fails the agent; AGT-04 cannot alter the amounts it receives.
 import { describe, expect, it } from 'vitest';
 import {
+  AI_TRANSPARENCY_PARAGRAPH,
   AgentOutputInvalidError,
   FOS_PARAGRAPH,
   assembleBody,
@@ -162,6 +163,26 @@ describe('Draft (AGT-04) cannot alter amounts', () => {
     expect(r.body).toContain(FOS_PARAGRAPH);
     expect(r.checklist.mandatory_failure).toBe(false);
     expect(r.letter_type).toBe('SRC');
+  });
+
+  it('every letter carries the AI-use disclosure and the right to a person review, inserted by code', async () => {
+    const r = await runDraft({ ...deps('ok'), model: fixedModel(prose) }, draftInput);
+    expect(r.body).toContain(AI_TRANSPARENCY_PARAGRAPH);
+    expect(AI_TRANSPARENCY_PARAGRAPH).toMatch(/automated tools/);
+    expect(AI_TRANSPARENCY_PARAGRAPH).toMatch(/member of our team/);
+    expect(r.body.indexOf(AI_TRANSPARENCY_PARAGRAPH)).toBeGreaterThan(r.body.indexOf(FOS_PARAGRAPH));
+    expect(r.checklist.checks.every((k) => k.passed)).toBe(true);
+  });
+
+  it('the disclosure also passes the vulnerability and privacy checks on a vulnerable letter', async () => {
+    const support = 'We are sorry to hear about your situation. You can contact us by phone, by post or in a branch, whichever you prefer.';
+    const r = await runDraft(
+      { ...deps('ok'), model: fixedModel({ ...prose, support_paragraph: support }) },
+      { ...draftInput, vulnerable: true, marker_ids: ['VULN-12'], has_vuln_12: true },
+    );
+    expect(r.body).toContain(AI_TRANSPARENCY_PARAGRAPH);
+    expect(r.checklist.checks.find((k) => k.check_id === 'C7')!.passed).toBe(true);
+    expect(r.checklist.checks.find((k) => k.check_id === 'C8')!.passed).toBe(true);
   });
 
   it('a model that smuggles a different figure into prose is caught by the C3 check, never by changing the decision', async () => {

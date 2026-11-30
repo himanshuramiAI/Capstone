@@ -47,7 +47,7 @@ Modes: `real` (working implementation), `mock` (deterministic stand-in behind th
 
 | Item | Assumption | State |
 |---|---|---|
-| Model access | `claude-opus-4-8` and `claude-advantage-assist` are reachable through the ICA gateway. Credentials are supplied by environment variables | user-decided (models); open-question (gateway availability and exact identifiers) |
+| Model access | `gemini-3.7-flash` (fast) and `claude-sonnet-5-5` (strong) are reachable through the ICA gateway, which speaks OpenAI-style `chat/completions`. Credentials are supplied by environment variables. The earlier ids `claude-opus-4-8` and `claude-advantage-assist` were not in the gateway model list | user-decided (models); open-question (live chat call not yet confirmed) |
 | Network | Only local containers plus the model gateway. No bank network access | inferred |
 | Replay mode | A recorded-response mode for agent model calls lets CI run the deterministic suite without model access | inferred |
 | Data | Synthetic only. No production data in any environment | source-stated intent, inferred enforcement |

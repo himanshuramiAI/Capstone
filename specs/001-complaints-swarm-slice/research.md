@@ -55,7 +55,7 @@ All Technical Context unknowns are resolved below. Package versions were checked
 - **Decision**: `ModelClient` port: `complete({agent_id, prompt_version, input, schema}) -> parsed output`. Adapters: `GatewayModelClient` (HTTPS, TLS 1.2+, explicit timeout, token from env, model ids from config) and `ReplayModelClient` (reads `agents/recordings/<sha256(agent|prompt_version|canonical input)>.json`; a miss fails the test, never calls out). A `record` mode writes recordings when a gateway is available. Model outputs are validated with zod before use; invalid output counts as an agent failure.
 - **Rationale**: Constitution VI and FR-038; keeps the 300-case suite deterministic.
 - **Alternatives considered**: Direct vendor SDK calls (couples to an unconfirmed gateway protocol).
-- **Open**: whether `claude-opus-4-8` and `claude-advantage-assist` exist in the gateway and which wire protocol it speaks.
+- **Resolved**: `claude-opus-4-8` and `claude-advantage-assist` are not in the gateway's model list. The gateway speaks OpenAI-style `chat/completions` and lists `gemini-3.7-flash` and `claude-sonnet-5-5`, now used as fast and strong ids (`user-decided`). A live chat-completion call has not yet been run.
 
 ## 9. Pipeline execution
 
@@ -78,7 +78,7 @@ All Technical Context unknowns are resolved below. Package versions were checked
 
 ## 12. Containers and deployment
 
-- **Decision**: docker-compose (podman-compatible) services: `postgres`, `backend`, `mocks`, `mcp`, `frontend`, `seed` (one-shot). All published ports bound to `127.0.0.1`. Images must come from `registry.redhat.io`: `rhel9/postgresql-15` for the database (the Red Hat Postgres image), and a UBI 9 minimal Node.js image for the application (e.g. `ubi9/nodejs-*-minimal`), each run as a non-root `USER`, `read_only: true`, `cap_drop: [ALL]`, `security_opt: no-new-privileges`. The exact Node tag must match Node 26 and be confirmed against the registry before the Dockerfile task, because `registry.redhat.io` needs authenticated access that was not available while planning.
+- **Decision**: Podman is the container engine (user-decided); `podman compose` runs the standard `docker-compose.yml` with services: `postgres`, `backend`, `mocks`, `mcp`, `frontend`, `seed` (one-shot). All published ports bound to `127.0.0.1`. Images must come from `registry.redhat.io`: `rhel9/postgresql-15` for the database (the Red Hat Postgres image), and a UBI 9 minimal Node.js image for the application (e.g. `ubi9/nodejs-*-minimal`), each run as a non-root `USER`, `read_only: true`, `cap_drop: [ALL]`, `security_opt: no-new-privileges`. The exact Node tag must match Node 26 and be confirmed against the registry before the Dockerfile task, because `registry.redhat.io` needs authenticated access that was not available while planning.
 - **Rationale**: Security policy §2; one-command bring-up (SC-010).
 - **Alternatives considered**: `node:*` images from Docker Hub (non-compliant); running without containers (violates user-decided compose).
 
@@ -103,7 +103,7 @@ All Technical Context unknowns are resolved below. Package versions were checked
 
 | Item | Default applied | Where it bites |
 |---|---|---|
-| Model ids `claude-opus-4-8`, `claude-advantage-assist` exist in the ICA gateway; wire protocol unknown | Config-driven ids; gateway adapter written against an interface; replay used in CI | First live integration run |
+| Model ids exist in the ICA gateway and the wire protocol is OpenAI chat format (confirmed for the model list only; chat call not yet run live) | Config-driven ids; gateway adapter tested against a stub; replay used in CI | First live integration run |
 | How ICA Agentic Studio registers external MCP servers | Servers run standalone on localhost with bearer token | Deployment into ICA |
 | Next.js 15 versus 16 | Resolved: Next.js 16.4.6 approved (constitution 1.1.0) | None |
 | `registry.redhat.io` Node.js minimal image tag for Node 26 | Choose at Dockerfile task; fall back to the newest UBI minimal Node tag the registry offers and pin Node to match | Container build |

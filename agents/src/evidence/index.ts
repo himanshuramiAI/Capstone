@@ -1,4 +1,4 @@
-// AGT-02 Evidence. Source queries are deterministic and run in parallel with Promise.allSettled, so one failed source
+﻿// AGT-02 Evidence. Source queries are deterministic and run in parallel with Promise.allSettled, so one failed source
 // is recorded as UNAVAILABLE and never fails the agent. The model only selects verified loss references and writes the
 // reviewer summary; completeness and every amount are computed by code.
 import {
@@ -18,7 +18,7 @@ import { AGENT_BUDGET_MS, absPence, asArray, asRecord, ensureCitations, loadProm
 import { evidenceModelSchema } from '../schemas.ts';
 import { isMarkerId } from '../triage/index.ts';
 
-export const EVIDENCE_PROMPT_VERSION = 'evidence.v1';
+export const EVIDENCE_PROMPT_VERSION = 'evidence.v2';
 
 const DAY_MS = 86_400_000;
 const SOURCE_TIMEOUT_MS = 5_000;
@@ -290,7 +290,7 @@ export const runEvidence = async (deps: AgentDeps, i: EvidenceInput, timeoutMs: 
     prompt_version: EVIDENCE_PROMPT_VERSION,
     input: modelInput,
     schema: evidenceModelSchema,
-    system_prompt: loadPrompt('evidence.v1.md'),
+    system_prompt: loadPrompt('evidence.v2.md'),
     model_id: deps.models.fast,
     timeout_ms: timeoutMs,
   });

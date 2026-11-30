@@ -35,7 +35,7 @@ Route A applies: there is no EAEF Layer 2 blueprint for this build. The payload 
 
 ## Items to settle before or early in the build
 
-1. Confirm model identifiers `claude-opus-4-8` and `claude-advantage-assist` exist in the ICA gateway (open-question).
+1. Model identifiers: `claude-opus-4-8` and `claude-advantage-assist` were not found in the ICA gateway model list; `gemini-3.7-flash` (fast) and `claude-sonnet-5-5` (strong) are configured instead (user-decided, see `docs/model-card.md`). A live chat call is still to be confirmed.
 2. Confirm marker NC-3: not-upheld outcomes route to HITL (stricter than the stated STP rule).
 3. Confirm NC-1 (legal threat requires Internal Ombudsman) and NC-2 (vulnerable cases floor at Team Lead).
 4. Obtain real SRC and Final Response templates and the banned-phrase list when available; synthetic versions are used until then.

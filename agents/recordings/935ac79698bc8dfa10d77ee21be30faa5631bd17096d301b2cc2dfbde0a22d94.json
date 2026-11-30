@@ -1,0 +1,20 @@
+{
+  "output": {
+    "issue_category": "ACCOUNT_CLOSURE_SWITCHING",
+    "intent_summary": "Customer reports a delay with account closure or switching and a fee taken afterwards. A bank error was found and the loss is refunded",
+    "intent_confidence": "0.9400",
+    "sentiment_score": -0.4,
+    "markers": [
+      {
+        "marker_id": "VULN-09",
+        "confidence": "0.9300",
+        "evidence_snippet": "I am struggling with debts and cannot keep up with payments."
+      }
+    ],
+    "possible_markers": [],
+    "vulnerability_screen_confidence": "0.9500",
+    "legal_threat": false,
+    "hardship_lockout": false
+  },
+  "model_id": "model-fast"
+}
