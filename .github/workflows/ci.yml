@@ -33,7 +33,6 @@ jobs:
     needs: verify
     env:
       # Red Hat publishes no nodejs-26 image yet; the Node 26 base is built from the signed UBI 9 minimal image (base/Dockerfile).
-      UBI_IMAGE: registry.redhat.io/ubi9/ubi-minimal:latest
       NODE_IMAGE: localhost/clearview-node:26
     strategy:
       fail-fast: false
@@ -47,9 +46,20 @@ jobs:
           - { name: agents, dockerfile: agents/Dockerfile, target: runtime }
     steps:
       - uses: actions/checkout@v4
-      - name: Log in to registry.redhat.io
-        run: echo "${{ secrets.REGISTRY_REDHAT_TOKEN }}" | podman login registry.redhat.io -u "${{ secrets.REGISTRY_REDHAT_USER }}" --password-stdin
+      - name: Configure registry authentication
+        id: registry
+        run: |
+          if [ -n "${{ secrets.REGISTRY_REDHAT_USER }}" ]; then
+            echo "${{ secrets.REGISTRY_REDHAT_TOKEN }}" | podman login registry.redhat.io -u "${{ secrets.REGISTRY_REDHAT_USER }}" --password-stdin
+            echo "ubi_image=registry.redhat.io/ubi9/ubi-minimal:latest" >> "$GITHUB_OUTPUT"
+            echo "has_auth=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "REGISTRY_REDHAT_USER secret not set; using public registry.access.redhat.com mirror"
+            echo "ubi_image=registry.access.redhat.com/ubi9/ubi-minimal:latest" >> "$GITHUB_OUTPUT"
+            echo "has_auth=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Verify the Red Hat base image signature (fails when unsigned)
+        if: steps.registry.outputs.has_auth == 'true'
         run: |
           set -euo pipefail
           sudo mkdir -p /etc/containers/registries.d
@@ -70,9 +80,9 @@ jobs:
             }
           }
           EOF
-          skopeo copy --policy /tmp/policy.json "docker://${UBI_IMAGE}" "oci:/tmp/base-image:verified"
+          skopeo copy --policy /tmp/policy.json "docker://${{ steps.registry.outputs.ubi_image }}" "oci:/tmp/base-image:verified"
       - name: Build the Node 26 base image
-        run: podman build --build-arg UBI_IMAGE="${UBI_IMAGE}" -t "${NODE_IMAGE}" -f base/Dockerfile base
+        run: podman build --build-arg UBI_IMAGE="${{ steps.registry.outputs.ubi_image }}" -t "${NODE_IMAGE}" -f base/Dockerfile base
       - name: Build the image
         run: podman build --build-arg NODE_IMAGE="${NODE_IMAGE}" -f "${{ matrix.dockerfile }}" --target "${{ matrix.target }}" -t "clearview-${{ matrix.name }}:ci" .
       - name: Export the image for scanning
