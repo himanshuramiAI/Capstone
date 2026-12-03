@@ -145,4 +145,6 @@ export const api = {
   retriage: (id: string, retriage_hint: string) =>
     send<{ retriage_count: number }>(`/reviews/${enc(id)}/retriage`, { retriage_hint }),
   escalate: (id: string, reason: string) => send<ComplaintDetail>(`/reviews/${enc(id)}/escalate`, { reason }),
+  /** Manager-only: starts the pipeline for 1 to 5 complaints that are still RECEIVED. */
+  runDemo: (complaint_ids: string[]) => send<{ queued: string[] }>('/demo/run', { complaint_ids }),
 };

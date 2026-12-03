@@ -12,6 +12,7 @@ import type { ApiDeps } from './context.ts';
 import { registerAuditRoutes } from './routes/audit.ts';
 import { registerBatchRoutes } from './routes/batch.ts';
 import { registerComplaintRoutes } from './routes/complaints.ts';
+import { registerDemoRoutes } from './routes/demo.ts';
 import { registerListRoutes } from './routes/list.ts';
 import { registerReviewRoutes } from './routes/reviews.ts';
 
@@ -47,6 +48,7 @@ export const buildServer = async (env: Env, api?: ApiDeps, o: ServerOptions = {}
       registerListRoutes(secured, api);
       registerAuditRoutes(secured, api);
       registerBatchRoutes(secured, api);
+      registerDemoRoutes(secured, api);
       registerReviewRoutes(secured, api);
     }
   });

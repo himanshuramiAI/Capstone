@@ -17,11 +17,14 @@ import {
 const dir = new URL('../src/prompts/', import.meta.url);
 const SECTIONS = ['ROLE', 'BOUNDARY', 'TASK', 'GUARDRAILS', 'OUTPUT FORMAT', 'EXAMPLES'] as const;
 
+// v3 is the gateway-only refinement set (Triage and Policy); v2 is what replay recordings were made with.
 const AGENTS = [
   { id: 'AGT-01', version: TRIAGE_PROMPT_VERSION, schema: triageModelSchema },
   { id: 'AGT-02', version: EVIDENCE_PROMPT_VERSION, schema: evidenceModelSchema },
   { id: 'AGT-03', version: POLICY_PROMPT_VERSION, schema: policyModelSchema },
   { id: 'AGT-04', version: DRAFT_PROMPT_VERSION, schema: draftModelSchema },
+  { id: 'AGT-01', version: 'triage.v3', schema: triageModelSchema },
+  { id: 'AGT-03', version: 'policy.v3', schema: policyModelSchema },
 ] as const;
 
 const load = (version: string): string => readFileSync(new URL(`${version}.md`, dir), 'utf8');
@@ -31,7 +34,7 @@ const inputs = (text: string): unknown[] =>
   [...text.matchAll(/```example-input\n([\s\S]*?)\n```/g)].map((m) => JSON.parse(m[1]!) as unknown);
 
 describe('prompt files', () => {
-  it('there is exactly one prompt file per agent and it matches the code version', () => {
+  it('there is exactly one prompt file per agent and version and it matches the code version', () => {
     expect(readdirSync(dir).sort()).toEqual(AGENTS.map((a) => `${a.version}.md`).sort());
   });
 });

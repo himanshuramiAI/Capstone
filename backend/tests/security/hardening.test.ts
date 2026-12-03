@@ -174,9 +174,35 @@ describe('authentication', () => {
   it('every non-public route requires a token', async () => {
     const app = await buildServer(envWith(), failingApi);
     try {
-      for (const [method, url] of [['GET', '/v1/complaints'], ['GET', '/v1/summary'], ['POST', '/v1/complaints'], ['POST', '/v1/batch/run'], ['POST', '/v1/reviews/CMP-100001/approve']] as const) {
+      for (const [method, url] of [
+        ['GET', '/v1/complaints'],
+        ['GET', '/v1/summary'],
+        ['POST', '/v1/complaints'],
+        ['POST', '/v1/batch/run'],
+        ['POST', '/v1/demo/run'],
+        ['POST', '/v1/reviews/CMP-100001/approve'],
+      ] as const) {
         const res = await app.inject({ method, url });
         expect(res.statusCode, `${method} ${url}`).toBe(401);
+      }
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('the demo/run route requires MANAGER role', async () => {
+    const app = await buildServer(envWith({ DEV_AUTH_ENABLED: 'true' }), failingApi);
+    try {
+      for (const role of ['ANALYST', 'TEAM_LEAD'] as const) {
+        const token = await signToken(envWith(), role);
+        const res = await app.inject({
+          method: 'POST',
+          url: '/v1/demo/run',
+          headers: { authorization: `Bearer ${token}` },
+          payload: { complaint_ids: ['CMP-TEST-01'] },
+        });
+        expect(res.statusCode, `demo/run as ${role}`).toBe(403);
+        expect(res.json()).toEqual({ error: 'FORBIDDEN' });
       }
     } finally {
       await app.close();

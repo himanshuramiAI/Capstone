@@ -17,6 +17,8 @@ export interface ApiDeps {
   scheduleRetriage: (complaintId: string, hint: string) => void;
   /** Runs the pipeline for many complaints with bounded concurrency; resolves when all finish. */
   runBatch: (ids: readonly string[], concurrency: number) => Promise<void>;
+  /** Demo run (POST /v1/demo/run): runs the given complaints in parallel, with the optional demo-only step pause. */
+  runDemo: (ids: readonly string[]) => Promise<void>;
 }
 
 /** Runs `fn` over `items` with at most `limit` in flight. Errors are swallowed per item (each item audits its own failure). */

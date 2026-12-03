@@ -21,7 +21,12 @@ const modelFor = (env: Env): ModelClient => {
   if (!env.MODEL_GATEWAY_URL || !env.MODEL_GATEWAY_TOKEN || !env.MODEL_ID_STRONG) {
     throw new Error('MODEL_MODE=gateway needs MODEL_GATEWAY_URL, MODEL_GATEWAY_TOKEN and MODEL_ID_STRONG');
   }
-  return new GatewayModelClient({ url: env.MODEL_GATEWAY_URL, token: env.MODEL_GATEWAY_TOKEN, modelId: env.MODEL_ID_STRONG });
+  return new GatewayModelClient({
+    url: env.MODEL_GATEWAY_URL,
+    token: env.MODEL_GATEWAY_TOKEN,
+    modelId: env.MODEL_ID_STRONG,
+    noTemperatureModels: env.MODEL_NO_TEMPERATURE,
+  });
 };
 
 export const main = async (): Promise<void> => {
@@ -36,6 +41,7 @@ export const main = async (): Promise<void> => {
     audit: mcpAuditPort(urls, env.MCP_SERVICE_TOKEN),
     agents: {
       model: modelFor(env),
+      prompt_set: env.PROMPT_SET,
       tools: mcpToolPort(urls, env.MCP_SERVICE_TOKEN),
       rest: restPort(
         { CAMS: mock(env.MOCK_CAMS_PORT), FSC: mock(env.MOCK_FSC_PORT), VERINT: mock(env.MOCK_VERINT_PORT) },
@@ -51,7 +57,7 @@ export const main = async (): Promise<void> => {
     log: (event, fields) => process.stdout.write(`${JSON.stringify({ level: 'info', event, ...fields })}\n`),
   };
 
-  const api = wireApi(orch, new AuditStore(executorForRole(env, 'audit_writer')));
+  const api = wireApi(orch, new AuditStore(executorForRole(env, 'audit_writer')), { demoStepPauseMs: env.DEMO_STEP_PAUSE_MS });
   const app = await buildServer(env, api);
   startDeadlineSweep(orch);
   await listen(app, env.BACKEND_PORT);

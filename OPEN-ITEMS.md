@@ -21,15 +21,29 @@ Status key: **BLOCKER** = needed before the slice can be called done; **DECISION
 
 ## 3. Decisions the business or owner must confirm (`process-studio/README-implementation.md`)
 
-1. **DECISION** Model ids: `claude-opus-4-8` and `claude-advantage-assist` are not in the gateway model list. `gemini-3.7-flash` and `claude-sonnet-5-5` are configured instead (`docs/model-card.md`). The model list call returned 200; a live `chat/completions` call has not been run. Confirm the choice.
+1. **DECISION** Model ids: `claude-opus-4-8` and `claude-advantage-assist` are not in the gateway model list. `gemini-3.7-flash` and `claude-sonnet-5-5` are configured instead (`docs/model-card.md`). Live `chat/completions` calls are now confirmed: the five demo cases ran end to end against the gateway on the Podman stack (`scripts/e2e-demo.ps1`, 0 failures). `claude-sonnet-5-5` rejects `temperature: 0`, so the gateway adapter retries once without it. Confirm the choice.
 2. **DECISION** NC-3: not-upheld outcomes route to HITL (`NOT_UPHELD_REVIEW`). Stricter than the stated STP rule; it is a single config switch.
 3. **DECISION** NC-1 (legal threat requires Internal Ombudsman) and NC-2 (vulnerable cases floor at Team Lead).
 4. **DECISION** Real SRC and Final Response templates and the banned-phrase list. Synthetic versions are used until then.
 5. **DECISION** Verint access method and bank authentication standards. Mocks use placeholders.
 
+## 3a. Live evaluation result and findings (300 cases, frozen `v3`, one repeat)
+
+Details: `docs/model-card.md` section 5 and `docs/ai-governance-live-validation.md`. Run output (git-ignored): `backend/tests/evaluation/live-final/report.md`. The run was not repeated or patched after these findings, by user decision.
+
+| ID | Kind | Finding | Next step |
+|---|---|---|---|
+| F1 | **RISK (high)** | 12 cases the seed marks as needing human review ended in STP (e.g. `CMP-100102`, a seed not-upheld case, paid as upheld GBP 47.86). Integrity gate failed. 0 vulnerable or hard-stop cases reached STP. | Production control 1: Precedent-Outcome Agreement Gate (business owner must choose between it and the BR-08 `[inferred]` cap rule). Not implemented. |
+| F2 | **RISK (Sev-1 by risk register)** | 1 invented precedent id in 3,530 claims (`CMP-100175` cited `PREC-2023-2102`; retrieved `PREC-2025-2102`). | Production control 2: Deterministic Citation Validator. Not implemented. |
+| F3 | **RISK (medium)** | 30 cases had an agent failure at concurrency 3 (AGT-02 timed out in 28); all failed safe to review. STP rate 23.3%. | Production control 3: concurrency 1 to 2 and AGT-02 budget 30 s to 40 s. Not implemented. |
+| F4 | **RISK** | Accuracy below the 9/10 pilot bar on D&I band, outcome, redress, authority; held-out redress exact 32.1%. Part is debatable seed ground truth. | Business review of the seed expectations; a further prompt iteration only with sign-off. |
+| F5 | **RISK** | Single repeat on the 300-case run; stability measured on the pilot only. | Repeat the run before any real use. |
+| - | **DECISION** | Gateway data retention terms and a named model-risk owner. | Owner to confirm. |
+| - | **DECISION** | Recommend adding `prompt_version` to agent audit payloads (today only `model_id`). | Owner to confirm. |
+
 ## 4. Quality limitations to keep in mind
 
-- **RISK** Replay recordings (`agents/recordings/`, 1,200 files + `MANIFEST.json`) are synthetic stand-ins from the seeded oracle, regenerated for the v2 prompts. The evaluation gates (300 cases, 0 vulnerable STP, recall 100%, 300/300 audit chains valid) prove the pipeline and deterministic rules, not live model quality. Re-record against the real gateway (`MODEL_MODE=gateway`), then re-run `npm run eval`.
+- **RISK** Replay recordings (`agents/recordings/`, 1,200 files + `MANIFEST.json`) are synthetic stand-ins from the seeded oracle, regenerated for the v2 prompts. The replay evaluation gates (300 cases, 0 vulnerable STP, recall 100%, 300/300 audit chains valid) prove the pipeline and deterministic rules, not live model quality. Live model quality is in section 3a.
 - **RISK** The AI-use disclosure paragraph in customer letters is `[synthesized]` wording and needs Compliance sign-off.
 - **RISK** PII masking and the prompt-injection scan are rule-based (English, UK formats). They reduce risk and do not remove it.
 - **RISK** The fairness slice in the evaluation report is report-only and runs on synthetic data with a generated group mix. It shows the mechanism, not real-world fairness.

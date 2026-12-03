@@ -20,10 +20,12 @@
     "test": "vitest run --project unit --project contract",
     "test:integration": "vitest run --project integration",
     "eval": "vitest run --project evaluation",
+    "live:eval": "tsx scripts/live-eval.ts",
     "seed": "npm run seed --workspace @clearview/db",
     "seed:all": "npm run seed:all --workspace @clearview/db",
     "recordings": "tsx scripts/generate-recordings.ts",
-    "check:graph": "tsx scripts/check-workspace-graph.ts"
+    "check:graph": "tsx scripts/check-workspace-graph.ts",
+    "live:score": "tsx scripts/live-score.ts"
   },
   "overrides": {
     "effect": "3.22.5",

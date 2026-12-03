@@ -20,6 +20,9 @@ Copy-Item .env.example .env        # .env is git-ignored; never commit it
 #   JWT_SIGNING_SECRET (>= 32 random bytes), MCP_SERVICE_TOKEN, MOCK_SERVICE_TOKEN
 # Keep: MODEL_MODE=replay, DEV_AUTH_ENABLED=true, CLOCK_MODE=fixed
 ```
+Optional, live demo only: set `MODEL_MODE=gateway`, `MODEL_GATEWAY_TOKEN` and `DEMO_STEP_PAUSE_MS=2000` (0 to 10000, pause after each agent starts so the monitor shows progress), then restart the stack. Run the five demo cases from the Manager-only "Run demo cases" panel, or check them with `scripts/e2e-demo.ps1`. Validation, CI and `npm run eval` must stay on replay.
+
+
 
 Generate secrets with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
 

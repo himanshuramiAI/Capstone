@@ -22,8 +22,13 @@ export interface RestPort {
   get(source: RestSource, path: string, query: Record<string, string>, asOf: string): Promise<RestResponse>;
 }
 
+/** `v2` is what the replay recordings were made with (default). `v3` is the gateway-only refinement set for Triage and Policy. */
+export type PromptSet = 'v2' | 'v3';
+
 export interface AgentDeps {
   model: ModelClient;
+  /** Prompt set for Triage and Policy. Omitted means v2, so replay recording keys never move. */
+  prompt_set?: PromptSet;
   tools: ToolPort;
   rest: RestPort;
   /** Model ids come from configuration only (MODEL_ID_FAST, MODEL_ID_STRONG). */

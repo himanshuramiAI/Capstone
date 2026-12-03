@@ -332,6 +332,10 @@ paths:
               properties:
                 limit: { type: integer, minimum: 1, maximum: 300 }
                 concurrency: { type: integer, minimum: 1, maximum: 8, default: 4 }
+                exclude:
+                  type: array
+                  maxItems: 100
+                  items: { type: string, maxLength: 64, pattern: '^[A-Za-z0-9_-]+$' }
       responses:
         "202":
           description: Batch started
@@ -342,6 +346,51 @@ paths:
                 properties:
                   batch_id: { type: string }
                   queued: { type: integer }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /v1/demo/run:
+    post:
+      operationId: runDemo
+      description: Runs the pipeline for a small explicit set of RECEIVED complaints. Requires MANAGER or above.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [complaint_ids]
+              additionalProperties: false
+              properties:
+                complaint_ids:
+                  type: array
+                  minItems: 1
+                  maxItems: 5
+                  items: { type: string, maxLength: 64, pattern: '^[A-Za-z0-9_-]+$' }
+      responses:
+        "202":
+          description: Demo run accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [queued]
+                properties:
+                  queued:
+                    type: array
+                    items: { type: string }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "422":
+          description: One or more ids do not exist or are not in RECEIVED status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error]
+                properties:
+                  error: { type: string, enum: [COMPLAINTS_NOT_RECEIVED] }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }

@@ -7,6 +7,7 @@ import {
   parsePence,
   policyConfidence,
   requiredAuthority,
+  selectCapPrecedent,
   type Authority,
   type DiBand,
   type DispRule,
@@ -99,14 +100,23 @@ export const runPolicy = async (deps: AgentDeps, i: PolicyInput, timeoutMs: numb
       outcome: str(asRecord(h.attributes).outcome),
     }));
 
+  const version = deps.prompt_set === 'v3' ? 'policy.v3' : POLICY_PROMPT_VERSION;
+  // v3 also shows each precedent's own D&I band (knowledge-base data, never its pound totals); v2 wording is unchanged for replay.
+  const bandOf = new Map(
+    hits.filter((h) => str(h.collection) === 'PRECEDENTS').map((h) => [str(h.doc_id), str(asRecord(h.attributes).di_band)] as const),
+  );
   const context = precedents
-    .map((p) => `${p.precedent_id} (outcome ${p.outcome}, similarity ${(p.similarity / 10000).toFixed(4)})`)
+    .map((p) => {
+      const band = deps.prompt_set === 'v3' ? bandOf.get(p.precedent_id) : undefined;
+      const bandText = band ? `, D&I band ${band}` : '';
+      return `${p.precedent_id} (outcome ${p.outcome}${bandText}, similarity ${(p.similarity / 10000).toFixed(4)})`;
+    })
     .join('; ');
-  const system_prompt = `${loadPrompt('policy.v2.md')}\n\nRetrieved precedents (synthetic): ${context || 'none above the similarity floor'}`;
+  const system_prompt = `${loadPrompt(`${version}.md`)}\n\nRetrieved precedents (synthetic): ${context || 'none above the similarity floor'}`;
 
   const out = await deps.model.complete({
     agent_id: 'AGT-03',
-    prompt_version: POLICY_PROMPT_VERSION,
+    prompt_version: version,
     input: policyModelInput(i),
     schema: policyModelSchema,
     system_prompt,
@@ -124,11 +134,10 @@ export const runPolicy = async (deps: AgentDeps, i: PolicyInput, timeoutMs: numb
     deprivation_days: upheld && i.deprived_of_funds ? i.deprivation_days : 0,
   });
 
-  const best = precedents[0];
   const rule_match_score = confidenceFromDecimalString(m.rule_match_score);
   const policy_confidence = policyConfidence({
     rule_match_score,
-    best_precedent: best ? { combined_score: best.similarity, outcome_matches: best.outcome === m.outcome } : undefined,
+    best_precedent: selectCapPrecedent(precedents, m.outcome),
   });
 
   return {

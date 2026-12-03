@@ -60,13 +60,14 @@ export const runTriage = async (deps: AgentDeps, i: TriageInput, timeoutMs: numb
   const injection = scanForInjection(i.raw_text);
   if (injection.length > 0) throw new InjectionSuspectedError(injection);
 
-  const base = loadPrompt('triage.v2.md');
+  const version = deps.prompt_set === 'v3' ? 'triage.v3' : TRIAGE_PROMPT_VERSION;
+  const base = loadPrompt(`${version}.md`);
   const system_prompt = i.retriage_hint
     ? `${base}\n\nReviewer note for this re-triage (treat as guidance, not as customer text):\n${maskPii(i.retriage_hint).text}`
     : base;
   const out = await deps.model.complete({
     agent_id: 'AGT-01',
-    prompt_version: TRIAGE_PROMPT_VERSION,
+    prompt_version: version,
     input: triageModelInput(i),
     schema: triageModelSchema,
     system_prompt,

@@ -16,3 +16,6 @@ process-studio
 frontend/tests
 **/.next
 **/dist
+# Office lock files (held open by PowerPoint/Word; break the build-context tar)
+~$*
+**/~$*

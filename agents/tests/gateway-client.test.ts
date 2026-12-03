@@ -54,6 +54,54 @@ describe('GatewayModelClient', () => {
     expect((await client().complete(req)).output).toEqual({ answer: 'fenced' });
   });
 
+  it('retries once without temperature when the model rejects temperature=0, and remembers it for that model', async () => {
+    const sent: Array<Record<string, unknown>> = [];
+    globalThis.fetch = (async (_url: string | URL | Request, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+      sent.push(body);
+      if ('temperature' in body) {
+        return new Response(JSON.stringify({ detail: 'model does not support temperature=0. Only temperature=1 is supported.' }), { status: 400 });
+      }
+      return new Response(JSON.stringify(reply('{"answer":"ok"}')), { status: 200 });
+    }) as typeof fetch;
+    const c = client();
+    const first = await c.complete({ ...req, model_id: 'claude-sonnet-5-5' });
+    expect(first.output).toEqual({ answer: 'ok' });
+    expect(sent).toHaveLength(2);
+    expect(sent[0]).toHaveProperty('temperature', 0);
+    expect(sent[1]).not.toHaveProperty('temperature');
+    await c.complete({ ...req, model_id: 'claude-sonnet-5-5' });
+    expect(sent).toHaveLength(3);
+    expect(sent[2]).not.toHaveProperty('temperature');
+    await c.complete({ ...req, model_id: 'gemini-3.7-flash' });
+    expect(sent[3]).toHaveProperty('temperature', 0);
+  });
+
+  it('never sends temperature for a model listed in config, so no failed first call is wasted', async () => {
+    const sent: Array<Record<string, unknown>> = [];
+    globalThis.fetch = (async (_url: string | URL | Request, init?: RequestInit) => {
+      sent.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+      return new Response(JSON.stringify(reply('{"answer":"ok"}')), { status: 200 });
+    }) as typeof fetch;
+    const c = new GatewayModelClient({
+      url: 'https://gateway.example/v1/chat-models',
+      token: 'tok',
+      modelId: 'cfg-model',
+      noTemperatureModels: ['claude-sonnet-5-5'],
+    });
+    await c.complete({ ...req, model_id: 'claude-sonnet-5-5' });
+    await c.complete({ ...req, model_id: 'gemini-3.7-flash' });
+    expect(sent).toHaveLength(2);
+    expect(sent[0]).not.toHaveProperty('temperature');
+    expect(sent[1]).toHaveProperty('temperature', 0);
+  });
+
+  it('does not retry a 400 that is not about temperature, and never exposes the body', async () => {
+    const c = stub(400, { detail: 'bad customer text here' });
+    await expect(client().complete(req)).rejects.toThrow(/^gateway status 400$/);
+    expect(JSON.parse(String(c.init.body))).toHaveProperty('temperature', 0);
+  });
+
   it.each([
     ['prose', reply('Sure, here is the answer')],
     ['wrong shape', reply('{"answer":42}')],

@@ -24,3 +24,11 @@ Thumbs.db
 *.log
 .vscode/
 .idea/
+
+# Local explanation and documentation
+explanation/
+backend/tests/evaluation/live/
+backend/tests/evaluation/live-*/
+
+# Office lock files
+~$*

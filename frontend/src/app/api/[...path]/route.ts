@@ -2,7 +2,8 @@
 // session cookie. The browser never holds the token. Path segments are validated; nothing else is forwarded.
 import { backendBase, jsonError, readSessionToken, sameOrigin } from '../../../lib/role-session';
 
-const ALLOWED_ROOTS = new Set(['complaints', 'summary', 'reviews']);
+// `demo` is the Manager-only demo run (the backend checks the role); `batch` is intentionally not exposed.
+const ALLOWED_ROOTS = new Set(['complaints', 'summary', 'reviews', 'demo']);
 const SEGMENT = /^[A-Za-z0-9_-]+$/;
 const PASS_HEADERS = ['content-type', 'content-disposition', 'x-chain-valid', 'x-events-checked'];
 const TIMEOUT_MS = 30_000;

@@ -221,6 +221,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/demo/run': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Runs the pipeline for a small explicit set of RECEIVED complaints. Requires MANAGER or above. */
+    post: operations['runDemo'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -818,6 +835,7 @@ export interface operations {
           limit?: number;
           /** @default 4 */
           concurrency?: number;
+          exclude?: string[];
         };
       };
     };
@@ -831,6 +849,52 @@ export interface operations {
           'application/json': {
             batch_id?: string;
             queued?: number;
+          };
+        };
+      };
+      400: components['responses']['Error'];
+      401: components['responses']['Error'];
+      403: components['responses']['Error'];
+    };
+  };
+  runDemo: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          complaint_ids: string[];
+        };
+      };
+    };
+    responses: {
+      /** @description Demo run accepted */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            queued: string[];
+          };
+        };
+      };
+      400: components['responses']['Error'];
+      401: components['responses']['Error'];
+      403: components['responses']['Error'];
+      /** @description One or more ids do not exist or are not in RECEIVED status */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            error: 'COMPLAINTS_NOT_RECEIVED';
           };
         };
       };

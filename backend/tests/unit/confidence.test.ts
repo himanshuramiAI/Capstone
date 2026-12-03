@@ -4,6 +4,7 @@ import {
   evidenceCompleteness,
   policyConfidence,
   requiredSources,
+  selectCapPrecedent,
   windowLimited,
   type SourceResult,
 } from '@clearview/shared';
@@ -99,6 +100,41 @@ describe('BR-08 policy_confidence cap', () => {
 
   it('an unavailable index applies the 0.85 cap', () => {
     expect(policyConfidence({ rule_match_score: 10000, best_precedent: undefined })).toBe(8500);
+  });
+});
+
+// BR-08 [inferred] (user decision, docs/ai-governance-live-validation.md): the cap looks at the best-ranked retrieved precedent that
+// agrees with the proposed outcome; only when none agrees does the top precedent (a contradiction) decide.
+describe('BR-08 precedent used for the policy_confidence cap', () => {
+  const p = (precedent_id: string, outcome: string, similarity: number) => ({ precedent_id, outcome, similarity });
+
+  it('returns undefined when nothing was retrieved', () => {
+    expect(selectCapPrecedent([], 'UPHELD')).toBeUndefined();
+  });
+
+  it('prefers the best-ranked precedent whose outcome agrees, even when a contradicting one ranks higher', () => {
+    const hits = [p('A', 'NOT_UPHELD', 7107), p('B', 'UPHELD', 6761), p('C', 'UPHELD', 6000)];
+    expect(selectCapPrecedent(hits, 'UPHELD')).toEqual({ combined_score: 6761, outcome_matches: true });
+  });
+
+  it('keeps the top precedent when it already agrees', () => {
+    const hits = [p('A', 'UPHELD', 8000), p('B', 'NOT_UPHELD', 7900)];
+    expect(selectCapPrecedent(hits, 'UPHELD')).toEqual({ combined_score: 8000, outcome_matches: true });
+  });
+
+  it('falls back to the top precedent, as a contradiction, when none agrees', () => {
+    const hits = [p('A', 'NOT_UPHELD', 7107), p('B', 'PARTIALLY_UPHELD', 6761)];
+    expect(selectCapPrecedent(hits, 'UPHELD')).toEqual({ combined_score: 7107, outcome_matches: false });
+  });
+
+  it('a contradiction still caps policy confidence at 0.60 through policyConfidence', () => {
+    const best = selectCapPrecedent([p('A', 'NOT_UPHELD', 9000)], 'UPHELD');
+    expect(policyConfidence({ rule_match_score: 9500, best_precedent: best })).toBe(6000);
+  });
+
+  it('an agreeing precedent below 0.70 still gives the 0.85 cap', () => {
+    const best = selectCapPrecedent([p('A', 'NOT_UPHELD', 7107), p('B', 'UPHELD', 6761)], 'UPHELD');
+    expect(policyConfidence({ rule_match_score: 9500, best_precedent: best })).toBe(8500);
   });
 });
 

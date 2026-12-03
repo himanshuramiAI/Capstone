@@ -64,6 +64,22 @@ const CAP_NO_PRECEDENT = 8500;
 const CAP_CONTRADICTED = 6000;
 const PRECEDENT_THRESHOLD = 7000;
 
+/**
+ * Which retrieved precedent drives the cap (BR-08 `[inferred]`, user decision recorded in docs/ai-governance-live-validation.md): the
+ * best-ranked precedent whose outcome agrees with the proposed outcome. If none agrees, the top precedent is used and is a
+ * contradiction, so the 0.60 cap still applies. `hits` must already be ranked by similarity, best first.
+ */
+export const selectCapPrecedent = (
+  hits: ReadonlyArray<{ outcome: string; similarity: number }>,
+  proposed_outcome: string,
+): PolicyConfidenceInput['best_precedent'] => {
+  const top = hits[0];
+  if (!top) return undefined;
+  const agreeing = hits.find((h) => h.outcome === proposed_outcome);
+  if (agreeing) return { combined_score: agreeing.similarity, outcome_matches: true };
+  return { combined_score: top.similarity, outcome_matches: false };
+};
+
 export const policyConfidence = (i: PolicyConfidenceInput): number => {
   const p = i.best_precedent;
   let cap = CAP_NO_PRECEDENT;

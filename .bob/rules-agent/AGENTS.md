@@ -10,3 +10,5 @@
 - MCP-T03 dispatch idempotency key = `complaint_id` + `letter_id` + `letter.version`; VULN-12 customers never get `PUSH`.
 - NC-3 (not-upheld => HITL `NOT_UPHELD_REVIEW`) must be a single config switch.
 - Services bind `127.0.0.1` only; never `0.0.0.0`. Never commit `.env`.
+- Local Podman runs must use `-f docker-compose.yml -f docker-compose.local-host.yml`; do not "fix" connectivity by rebinding services to `0.0.0.0`. Exact commands are in root `AGENTS.md`.
+

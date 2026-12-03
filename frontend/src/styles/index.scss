@@ -46,6 +46,23 @@
   font-size: 0.75rem;
 }
 
+.cv-demo {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--cds-border-subtle);
+}
+
+.cv-demo-table {
+  width: 100%;
+  margin: 0.75rem 0;
+  border-collapse: collapse;
+
+  td {
+    padding: 0.5rem 0.75rem 0.5rem 0;
+    border-bottom: 1px solid var(--cds-border-subtle);
+  }
+}
+
 .cv-filters {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));

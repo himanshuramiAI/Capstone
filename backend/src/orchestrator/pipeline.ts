@@ -44,6 +44,7 @@ import {
   emit,
   monotonic,
   raceTimeout,
+  sleepFor,
   type AgentId,
   type OrchestratorDeps,
 } from './context.ts';
@@ -51,6 +52,11 @@ import {
 export interface PipelineOptions {
   /** Reviewer guidance for a re-triage run (data-model.md `retriage_hint`). */
   retriage_hint?: string | undefined;
+  /**
+   * Demo only: pause this long after each agent's AGENT_STARTED is audited and before the agent runs, so the monitor shows RUNNING.
+   * Excluded from latency_ms. Not applied to retries. Unset or 0 means no pause.
+   */
+  step_pause_ms?: number | undefined;
 }
 
 export type PipelineOutcome = 'DISPATCHED' | 'HITL' | 'PARKED';
@@ -68,6 +74,7 @@ interface Run {
   d: OrchestratorDeps;
   id: string;
   t0: number;
+  stepPauseMs?: number | undefined;
   /** Evidence output carried to the Policy step of the same run. */
   evidence?: EvidenceResult;
 }
@@ -85,6 +92,7 @@ const attempt = async <T>(
     if (remainingMs(r) < timeout && n > 1) return undefined;
     if (remainingMs(r) <= 0) return undefined;
     await emit(r.d, r.id, 'AGENT_STARTED', agentActor(agent), { agent_id: agent, attempt: n });
+    if (n === 1 && r.stepPauseMs) await sleepFor(r.d, r.stepPauseMs);
     const started = monotonic(r.d);
     try {
       const value = await raceTimeout(run(timeout), timeout);
@@ -369,7 +377,7 @@ export const recoverAuditFailures = async (d: OrchestratorDeps, only?: readonly 
 };
 
 export const runPipeline = async (d: OrchestratorDeps, id: string, opts: PipelineOptions = {}): Promise<PipelineResult> => {
-  const r: Run = { d, id, t0: monotonic(d) };
+  const r: Run = { d, id, t0: monotonic(d), stepPauseMs: opts.step_pause_ms };
   const finish = async (outcome: PipelineOutcome): Promise<PipelineResult> => {
     const f = await loadFacts(d.sql, id);
     return { complaint_id: id, outcome, status: f.c.status, elapsed_ms: Math.round(monotonic(d) - r.t0) };

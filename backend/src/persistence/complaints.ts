@@ -59,11 +59,22 @@ export const COMPLAINT_COLS = `complaint_id, customer_id, channel, ${ts('receive
 export const getComplaint = async (tx: Tx, id: string): Promise<ComplaintRow | undefined> =>
   (await tx.query<ComplaintRow>(`SELECT ${COMPLAINT_COLS} FROM complaints WHERE complaint_id = $1`, [id]))[0];
 
-export const receivedComplaintIds = async (tx: Tx, limit: number): Promise<string[]> =>
+export const receivedComplaintIds = async (tx: Tx, limit: number, exclude: readonly string[] = []): Promise<string[]> =>
   (
     await tx.query<{ complaint_id: string }>(
-      `SELECT complaint_id FROM complaints WHERE status = 'RECEIVED' ORDER BY received_at, complaint_id LIMIT $1`,
-      [limit],
+      `SELECT complaint_id FROM complaints WHERE status = 'RECEIVED'
+         AND (cardinality($2::text[]) = 0 OR complaint_id != ALL($2::text[]))
+         ORDER BY received_at, complaint_id LIMIT $1`,
+      [limit, exclude],
+    )
+  ).map((r) => r.complaint_id);
+
+/** Returns which of the requested ids currently have status = 'RECEIVED'. */
+export const receivedFromIds = async (tx: Tx, ids: readonly string[]): Promise<string[]> =>
+  (
+    await tx.query<{ complaint_id: string }>(
+      `SELECT complaint_id FROM complaints WHERE complaint_id = ANY($1::text[]) AND status = 'RECEIVED' ORDER BY received_at, complaint_id`,
+      [ids],
     )
   ).map((r) => r.complaint_id);
 

@@ -11,6 +11,8 @@ export interface GatewayConfig {
   token: string;
   /** Model ids come from configuration only (MODEL_ID_FAST, MODEL_ID_STRONG). */
   modelId: string;
+  /** Model ids (from MODEL_NO_TEMPERATURE) that only accept the default temperature; sent without `temperature` from the first call. */
+  noTemperatureModels?: readonly string[];
 }
 
 interface ChatCompletion {
@@ -39,22 +41,24 @@ const parseJsonContent = (content: unknown): unknown => {
 export class GatewayModelClient implements ModelClient {
   private readonly endpoint: string;
   private readonly cfg: GatewayConfig;
+  /** Models the gateway has said do not accept `temperature: 0` (for example Claude, which only allows 1). */
+  private readonly noTemperature: Set<string>;
 
   constructor(cfg: GatewayConfig) {
     if (!cfg.url.startsWith('https://')) throw new Error('model gateway must use https');
     this.cfg = cfg;
+    this.noTemperature = new Set(cfg.noTemperatureModels ?? []);
     const base = cfg.url.replace(/\/+$/, '');
     this.endpoint = base.endsWith('/chat/completions') ? base : `${base}/chat/completions`;
   }
 
-  async complete<T>(req: CompleteRequest<T>): Promise<CompleteResult<T>> {
-    const model = req.model_id ?? this.cfg.modelId;
-    const res = await fetch(this.endpoint, {
+  private post(model: string, req: CompleteRequest<unknown>, withTemperature: boolean): Promise<Response> {
+    return fetch(this.endpoint, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${this.cfg.token}` },
       body: JSON.stringify({
         model,
-        temperature: 0,
+        ...(withTemperature ? { temperature: 0 } : {}),
         response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: req.system_prompt ?? FALLBACK_SYSTEM },
@@ -63,6 +67,19 @@ export class GatewayModelClient implements ModelClient {
       }),
       signal: AbortSignal.timeout(req.timeout_ms ?? 30_000),
     });
+  }
+
+  async complete<T>(req: CompleteRequest<T>): Promise<CompleteResult<T>> {
+    const model = req.model_id ?? this.cfg.modelId;
+    let res = await this.post(model, req, !this.noTemperature.has(model));
+    if (res.status === 400 && !this.noTemperature.has(model)) {
+      // Some models reject temperature=0. Detect that from the gateway message only (never logged), then retry once without it.
+      const detail = await res.text().catch(() => '');
+      if (/temperature/i.test(detail)) {
+        this.noTemperature.add(model);
+        res = await this.post(model, req, false);
+      }
+    }
     if (!res.ok) throw new Error(`gateway status ${res.status}`);
     const body = (await res.json()) as ChatCompletion;
     const parsed = req.schema.safeParse(parseJsonContent(body.choices?.[0]?.message?.content));

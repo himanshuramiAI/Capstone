@@ -6,3 +6,5 @@
 - The slice is implemented: root `README.md` and `AGENTS.md` list the real commands; `plan.md` pins exact versions.
 - `context-studio/04_historical_precedents.md.md` really has a double extension.
 - The root `.pptx` is the SAP AI Academy capstone briefing, not project documentation of the design.
+- `explanation/` is git-ignored local documentation; `explanation/RUNBOOK-WINDOWS.md` is the verified Podman start/repair procedure. `docker-compose.local-host.yml` is a local-demo override, never for CI or deployment.
+

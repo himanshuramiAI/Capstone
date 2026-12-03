@@ -14,6 +14,7 @@ import { LetterTab } from '../../../components/LetterTab';
 import { PolicyRedressTab } from '../../../components/PolicyRedressTab';
 import { api } from '../../../lib/api-client';
 import { gbp, label } from '../../../lib/format';
+import { detailRefetchMs } from '../../../lib/polling';
 import { AppHeader, useSession } from '../../providers';
 
 export default function CasePage({ params }: { params: Promise<{ id: string }> }) {
@@ -24,7 +25,8 @@ export default function CasePage({ params }: { params: Promise<{ id: string }> }
     queryKey: ['detail', id, session?.role],
     queryFn: () => api.detail(id),
     enabled: !!session,
-    refetchInterval: 10_000,
+    // Fast while the pipeline is running so the Agent Execution Monitor advances; 10 s once the case is at rest.
+    refetchInterval: (query) => detailRefetchMs(query.state.data?.status),
   });
   const d = q.data;
 
