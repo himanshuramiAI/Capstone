@@ -19,6 +19,7 @@ const env = loadEnv({
 
 interface Item {
   complaint_id: string;
+  customer_id: string;
   status: string;
   priority?: string;
   channel: string;
@@ -126,6 +127,27 @@ describe('GET /v1/complaints', () => {
   it('treats q as a literal prefix, not a LIKE pattern', async () => {
     expect((await list('?q=%25')).total).toBe(0);
     expect((await list('?q=CMP_GOLD')).total).toBe(0);
+    expect((await list('?q=CUST_000412')).total).toBe(0);
+  });
+
+  it('finds a case by customer id (full or prefix, any letter case) and returns customer_id on every item', async () => {
+    const exact = await list('?q=CUST-000412&page_size=100');
+    expect(exact.total).toBeGreaterThanOrEqual(1);
+    expect(exact.items.every((i) => i.customer_id === 'CUST-000412')).toBe(true);
+    expect(exact.items.some((i) => i.complaint_id === 'CMP-GOLD-0412')).toBe(true);
+
+    const lower = await list('?q=cust-000412&page_size=100');
+    expect(lower.items.map((i) => i.complaint_id).sort()).toEqual(exact.items.map((i) => i.complaint_id).sort());
+
+    const prefix = await list('?q=CUST-0004&page_size=100');
+    expect(prefix.items.every((i) => i.customer_id.startsWith('CUST-0004'))).toBe(true);
+    expect(prefix.items.some((i) => i.complaint_id === 'CMP-GOLD-0412')).toBe(true);
+
+    expect((await list('?q=CUST-999999')).total).toBe(0);
+  });
+
+  it('still finds a case by case id prefix', async () => {
+    expect((await list('?q=cmp-gold-0412')).items.map((i) => i.complaint_id)).toEqual(['CMP-GOLD-0412']);
   });
 
   it('filters by the vulnerable flag and by FCA driver', async () => {

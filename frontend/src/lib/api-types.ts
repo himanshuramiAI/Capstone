@@ -288,6 +288,7 @@ export interface components {
       | 'LETTER_COMPLIANCE_FAIL';
     ComplaintSummary: {
       complaint_id: string;
+      customer_id: string;
       /** Format: date-time */
       received_at: string;
       channel: components['schemas']['Channel'];
@@ -474,7 +475,7 @@ export interface operations {
         sentiment_label?: components['schemas']['Sentiment'];
         vulnerable?: boolean;
         fca_driver?: components['schemas']['FcaDriver'];
-        /** @description Complaint id prefix */
+        /** @description Case id or customer id prefix (literal, case-insensitive) */
         q?: string;
         sort?: 'received_at' | 'priority' | 'sla_due_at' | 'total_redress' | 'composite_confidence';
         order?: 'asc' | 'desc';

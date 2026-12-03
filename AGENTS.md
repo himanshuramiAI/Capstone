@@ -2,10 +2,6 @@
 
 This file provides guidance to agents when working with code in this repository.
 
-## State of the repo
-- All five user stories are implemented; remaining work is tracked in `specs/001-complaints-swarm-slice/tasks.md`. Work tasks in order; tests are written and seen failing before implementation (Principle V of `.specify/memory/constitution.md` v1.1.0, which supersedes other practice).
-- Design inputs: `context-studio/` (bank knowledge base + ontology) and `process-studio/` (implementation payload; entry point `README-implementation.md`). Skills `speckit-*` live in `.bob/skills/`.
-
 ## Commands (run from repo root)
 - `npm ci`, `npm run lint`, `npm run typecheck`, `npm test` (unit + contract), `npm run test:integration` (integration + security; in-process PGlite, no container), `npm run eval` (300 cases, replay mode, writes `backend/tests/evaluation/report.md`), `npm run check:graph` (workspace cycles; run after touching any `package.json`).
 - **Single test file**: `npx vitest run <file> --project unit` (projects: `unit`, `contract`, `integration`, `evaluation`; the project must match the directory the file is listed under in `vitest.workspace.ts`). By name: add `-t "<test name>"`.

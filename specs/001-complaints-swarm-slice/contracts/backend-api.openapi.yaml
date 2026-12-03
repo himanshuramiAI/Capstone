@@ -88,7 +88,7 @@ paths:
         - { name: sentiment_label, in: query, schema: { $ref: "#/components/schemas/Sentiment" } }
         - { name: vulnerable, in: query, schema: { type: boolean } }
         - { name: fca_driver, in: query, schema: { $ref: "#/components/schemas/FcaDriver" } }
-        - { name: q, in: query, description: Complaint id prefix, schema: { type: string, maxLength: 32 } }
+        - { name: q, in: query, description: "Case id or customer id prefix (literal, case-insensitive)", schema: { type: string, maxLength: 32 } }
         - { name: sort, in: query, schema: { type: string, enum: [received_at, priority, sla_due_at, total_redress, composite_confidence] } }
         - { name: order, in: query, schema: { type: string, enum: [asc, desc], default: desc } }
         - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
@@ -427,9 +427,10 @@ components:
       enum: [LOW_CONFIDENCE, REDRESS_OVER_150, VULNERABILITY, LEGAL_THREAT, DEADLINE_ALERT, NOT_UPHELD_REVIEW, AGENT_FAILURE, AUDIT_FAILURE, DISPATCH_FAILED, LETTER_COMPLIANCE_FAIL]
     ComplaintSummary:
       type: object
-      required: [complaint_id, received_at, channel, status, vulnerable, deadline_alert, legal_threat]
+      required: [complaint_id, customer_id, received_at, channel, status, vulnerable, deadline_alert, legal_threat]
       properties:
         complaint_id: { type: string }
+        customer_id: { type: string }
         received_at: { type: string, format: date-time }
         channel: { $ref: "#/components/schemas/Channel" }
         issue_category: { type: string }

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // T089: component tests (Testing Library + jsdom). The guardrail banner has no close control, the Human Validation Panel hides
 // approval below the required authority, and the monitor shows the running total against 120 s and gates G1 to G8.
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AgentExecutionMonitor } from '../../src/components/AgentExecutionMonitor';
 import { ComplaintTable } from '../../src/components/ComplaintTable';
@@ -45,6 +45,7 @@ const actions = (): PanelActions => ({
 
 const detail = (over: Partial<ComplaintDetail> = {}): ComplaintDetail => ({
   complaint_id: 'CMP-GOLD-0094',
+  customer_id: 'CUST-000094',
   received_at: '2026-03-02T08:00:00.000Z',
   channel: 'EMAIL',
   status: 'HITL_PENDING',
@@ -138,6 +139,7 @@ describe('KpiCards', () => {
 describe('ComplaintTable', () => {
   const item = (id: string, over: Partial<ComplaintSummary> = {}): ComplaintSummary => ({
     complaint_id: id,
+    customer_id: 'CUST-100011',
     received_at: '2026-03-02T08:00:00.000Z',
     channel: 'EMAIL',
     status: 'HITL_PENDING',
@@ -171,6 +173,17 @@ describe('ComplaintTable', () => {
     expect(row.textContent).toContain('91.23%');
     expect(document.body.textContent).not.toMatch(/VULN-\d\d/);
     expect(within(screen.getByTestId('row-CMP-2')).queryByText(/Vulnerable/)).toBeNull();
+  });
+
+  it('shows the customer id in a column and labels the search box for case or customer id', () => {
+    const onQuery = vi.fn();
+    render(
+      <ComplaintTable items={[item('CMP-1', { customer_id: 'CUST-100111' })]} total={1} query={{ page: 2, page_size: 25 }} onQuery={onQuery} />,
+    );
+    expect(within(screen.getByTestId('row-CMP-1')).getByText('CUST-100111')).toBeTruthy();
+    const box = screen.getByLabelText('Case or customer id starts with') as HTMLInputElement;
+    fireEvent.change(box, { target: { value: 'CUST-100111' } });
+    expect(onQuery).toHaveBeenCalledWith(expect.objectContaining({ q: 'CUST-100111', page: 1 }));
   });
 
   it('reports a filter change with page reset to 1', () => {

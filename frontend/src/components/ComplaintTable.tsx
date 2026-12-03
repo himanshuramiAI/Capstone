@@ -53,6 +53,7 @@ const FILTERS: readonly FilterDef[] = [
 
 const HEADERS: ReadonlyArray<{ key: string; header: string; sort?: SortKey }> = [
   { key: 'complaint_id', header: 'Case' },
+  { key: 'customer_id', header: 'Customer' },
   { key: 'received_at', header: 'Received', sort: 'received_at' },
   { key: 'channel', header: 'Channel' },
   { key: 'issue_category', header: 'Issue' },
@@ -71,6 +72,8 @@ const cell = (c: ComplaintSummary, key: string): React.ReactNode => {
   switch (key) {
     case 'complaint_id':
       return <Link href={`/complaints/${encodeURIComponent(c.complaint_id)}`}>{c.complaint_id}</Link>;
+    case 'customer_id':
+      return c.customer_id;
     case 'received_at':
       return c.received_at.slice(0, 16).replace('T', ' ');
     case 'channel':
@@ -125,7 +128,7 @@ export function ComplaintTable({ items, total, query, onQuery }: ComplaintTableP
       <div className="cv-filters">
         <TextInput
           id="filter-q"
-          labelText="Case id starts with"
+          labelText="Case or customer id starts with"
           value={query.q ?? ''}
           maxLength={32}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => set({ q: e.target.value })}

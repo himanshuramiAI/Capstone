@@ -46,6 +46,7 @@ export const toSummary = (c: ComplaintRow, markers: readonly MarkerRow[], ctx: S
   const fcaDue = c.fca_final_response_due_at ?? computeClocks(c.received_at, 'P3', ctx.holidays).fca_final_response_due_at.toISOString();
   return {
     complaint_id: c.complaint_id,
+    customer_id: c.customer_id,
     received_at: c.received_at,
     channel: c.channel,
     ...(c.issue_category ? { issue_category: c.issue_category } : {}),

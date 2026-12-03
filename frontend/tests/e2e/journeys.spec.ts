@@ -8,7 +8,7 @@ const chooseRole = async (page: Page, role: string): Promise<void> => {
 };
 
 const openCase = async (page: Page, id: string): Promise<void> => {
-  await page.getByLabel('Case id starts with').fill(id);
+  await page.getByLabel('Case or customer id starts with').fill(id);
   await page.getByRole('link', { name: id, exact: true }).click();
   await expect(page.getByTestId('case-title')).toContainText(id);
 };

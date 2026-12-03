@@ -52,7 +52,14 @@ export const listComplaints = async (tx: Tx, f: ListFilter): Promise<ListPage> =
   if (f.priority) where.push(`priority = ${bind(f.priority)}::"Priority"`);
   if (f.channel) where.push(`channel = ${bind(f.channel)}::"Channel"`);
   if (f.sentiment_label) where.push(`sentiment_label = ${bind(f.sentiment_label)}::"Sentiment"`);
-  if (f.q) where.push(`left(complaint_id, char_length(${bind(f.q)}::text)) = $${params.length}::text`);
+  if (f.q) {
+    // Literal, case-insensitive prefix of the case id or the customer id (never a LIKE pattern).
+    const p = bind(f.q);
+    where.push(
+      `(upper(left(complaint_id, char_length(${p}::text))) = upper(${p}::text)
+        OR upper(left(customer_id, char_length(${p}::text))) = upper(${p}::text))`,
+    );
+  }
   if (f.vulnerable !== undefined) {
     const applied = APPLIED.replace('$CONF', bind(CONFIDENCE_MIN));
     where.push(f.vulnerable ? applied : `NOT ${applied}`);
