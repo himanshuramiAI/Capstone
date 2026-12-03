@@ -92,6 +92,27 @@ Process `CMP-GOLD-0094` (bereavement, VULN-05) and any seeded legal-threat case.
 Check the five KPI cards, filters (P1, vulnerable, channel), the six-tab case detail, the stage monitor with running total
 against 120 s, composite confidence with four weighted components, G1 to G8 pass or fail, and audit hash status.
 
+### Filing complaints from the workbench (T124)
+
+The "New complaint" panel files a complaint with the form, or from up to 10 JSON files at once (one complaint per file, 256 KB
+each). Each file is sent to `POST /v1/complaints` in turn, and the case appears in the list as `RECEIVED` and then runs through
+the pipeline. The `customer_id` must already exist (seeded ids look like `CUST-000001`); an unknown id is refused with a
+generic reason. Example file (synthetic):
+
+```json
+{
+  "customer_id": "CUST-000001",
+  "channel": "EMAIL",
+  "raw_text": "I was charged twice for the same card payment on 14 February and want the duplicate refunded."
+}
+```
+
+Allowed fields: `customer_id`, `channel` (`CALL_CENTRE`, `BRANCH`, `MOBILE_APP`, `EMAIL`, `SOCIAL_MEDIA`), `raw_text` (up to
+10,000 characters), and optional `transcript_ref` (`CALL_CENTRE` only) and `received_at` (UTC, not in the future). Unknown
+fields are refused. Cases filed this way behave as in the live run, including the findings F1 to F3 in `docs/model-card.md`.
+
+
+
 ## 8. Scenario E: full evaluation (US5)
 
 ```powershell

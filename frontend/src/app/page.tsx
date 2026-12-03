@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ComplaintTable } from '../components/ComplaintTable';
 import { DEMO_CASES, DemoRunPanel } from '../components/DemoRunPanel';
+import { IntakePanel } from '../components/IntakePanel';
 import { KpiPanel } from '../components/KpiCards';
 import { api, type ComplaintSummary, type ListQuery } from '../lib/api-client';
 import { AppHeader, useSession } from './providers';
@@ -48,6 +49,11 @@ export default function HomePage() {
     await qc.invalidateQueries({ queryKey: ['demo-statuses'] });
     await qc.invalidateQueries({ queryKey: ['summary'] });
   };
+  // After filing complaints from the UI, refresh the list and KPIs so the new RECEIVED cases appear.
+  const intakeDone = () => {
+    void qc.invalidateQueries({ queryKey: ['list'] });
+    void qc.invalidateQueries({ queryKey: ['summary'] });
+  };
 
   return (
     <div className="cv-shell">
@@ -60,6 +66,7 @@ export default function HomePage() {
         ) : (
           <>
             <KpiPanel />
+            <IntakePanel onSubmit={api.submitComplaint} onDone={intakeDone} />
             <DemoRunPanel role={session.role} statuses={demo.data ?? {}} onRun={runDemo} />
             {list.isError ? <p role="alert">The complaint list could not be loaded.</p> : null}
             <ComplaintTable

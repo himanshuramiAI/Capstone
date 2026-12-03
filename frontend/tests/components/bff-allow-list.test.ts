@@ -25,6 +25,17 @@ describe('BFF allow list', () => {
     vi.unstubAllGlobals();
   });
 
+  it('forwards POST /complaints (intake from the UI)', async () => {
+    const f = vi.fn(
+      async () => new Response('{"complaint_id":"CMP-1","status":"RECEIVED"}', { status: 202 }),
+    );
+    vi.stubGlobal('fetch', f);
+    const res = await call(['complaints']);
+    expect(res.status).toBe(202);
+    expect(String((f.mock.calls[0] as unknown[])[0])).toBe('http://127.0.0.1:4000/v1/complaints');
+    vi.unstubAllGlobals();
+  });
+
   it('still refuses batch and unknown roots with 404', async () => {
     for (const root of ['batch', 'auth', 'healthz', 'admin']) {
       expect((await call([root, 'run'])).status, root).toBe(404);

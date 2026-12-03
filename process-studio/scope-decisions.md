@@ -8,7 +8,7 @@
 | Closest scope pattern | Vertical Slice with all four agents, a full HITL surface and an evaluation harness | inferred |
 | Route | A: payload built from the knowledge base, process analysis and user parameters; no blueprint | user-decided |
 | Primary UX | Web app: Monitoring Workbench on Next.js 15 and Carbon Design System | user-decided |
-| Intake | API and seeded data. No customer-facing intake UI | inferred |
+| Intake | API and seeded data. No customer-facing intake UI. Post-slice, staff can also file complaints from the Workbench: a "New complaint" form and a JSON upload (one complaint per file, up to 10 files), both using the existing `POST /v1/complaints` with no new backend logic (T124) | user-decided |
 | Repository | Single monorepo (`topology: mono` in `repos.yaml`) | user-decided |
 | Cycle-time definition | Under 2 minutes for the automated pipeline from intake to STP dispatch or HITL queue entry. Reviewer dwell time excluded | user-decided |
 

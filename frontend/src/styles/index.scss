@@ -63,6 +63,37 @@
   }
 }
 
+.cv-intake {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--cds-border-subtle);
+}
+
+.cv-intake-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+
+  > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+}
+
+.cv-intake-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.cv-intake-results {
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
 .cv-filters {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));

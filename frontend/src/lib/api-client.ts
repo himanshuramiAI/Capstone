@@ -2,6 +2,7 @@
 // `evidence`, `policy`, `redress` and `human_review` objects are narrowed here. No token is handled: the BFF adds it from the cookie.
 import type { Authority } from '@clearview/shared/enums';
 import type { components } from './api-types';
+import type { ComplaintBody } from './intake';
 
 type S = components['schemas'];
 export type ComplaintSummary = S['ComplaintSummary'];
@@ -145,6 +146,8 @@ export const api = {
   retriage: (id: string, retriage_hint: string) =>
     send<{ retriage_count: number }>(`/reviews/${enc(id)}/retriage`, { retriage_hint }),
   escalate: (id: string, reason: string) => send<ComplaintDetail>(`/reviews/${enc(id)}/escalate`, { reason }),
+  /** Files one new complaint (any signed-in role). The pipeline then runs in the background. */
+  submitComplaint: (b: ComplaintBody) => send<{ complaint_id: string; status: 'RECEIVED' }>('/complaints', b),
   /** Manager-only: starts the pipeline for 1 to 5 complaints that are still RECEIVED. */
   runDemo: (complaint_ids: string[]) => send<{ queued: string[] }>('/demo/run', { complaint_ids }),
 };

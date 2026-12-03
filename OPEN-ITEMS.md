@@ -49,6 +49,7 @@ Details: `docs/model-card.md` section 5 and `docs/ai-governance-live-validation.
 - **RISK** The fairness slice in the evaluation report is report-only and runs on synthetic data with a generated group mix. It shows the mechanism, not real-world fairness.
 - **RISK** Auth is dev-only (`POST /v1/auth/dev-token`). It is not production identity; SSO is deferred (`process-studio/scope-decisions.md` section 3).
 - **RISK** `openapi-diff.test.ts` compares method and path only, not request/response schemas.
+- **RISK** Workbench intake (T124, `user-decided`) accepts any existing `customer_id` but offers no customer lookup or creation, so a mistyped id is refused with a generic message. Any signed-in role can file a complaint, as the backend allows. Complaints filed this way get the live-run behaviour, including findings F1 to F3 in section 3a. Client-side checks are convenience only.
 - **RISK** Deferred by scope: systemic-risk clustering, real dispatch, SSO. Do not add without checking `scope-decisions.md`.
 - **RISK** TypeScript is pinned to 6.0.3 on purpose (typescript-eslint 8.74 caps at <6.1). Re-check before bumping.
 
@@ -62,5 +63,5 @@ Details: `docs/model-card.md` section 5 and `docs/ai-governance-live-validation.
 
 ## 6. Last known validation (all passing)
 
-`npm run lint` clean; `npm run typecheck` clean (6 projects); `npm test` 514 pass; `npm run test:integration` 89 pass;
+`npm run lint` clean; `npm run typecheck` clean (6 projects); `npm test` 630 pass; `npm run test:integration` 104 pass;
 `npm run eval` 13 pass; `npm run check:graph` clean; `packages/shared/src/domain` line coverage 100%.
