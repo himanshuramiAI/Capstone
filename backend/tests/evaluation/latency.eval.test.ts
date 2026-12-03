@@ -1,4 +1,4 @@
-// T114 (SC-001): 95% of the 300 cases finish under 120 s in replay mode with simulated mock bank latency.
+// T114 (SC-001): 95% of the 300 cases finish under 120 s with the synthetic oracle and simulated mock bank latency.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runSuite, type EvaluationRun } from '../helpers/evaluation.ts';
 

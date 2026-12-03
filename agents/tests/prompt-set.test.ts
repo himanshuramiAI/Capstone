@@ -1,4 +1,4 @@
-// The v3 prompt set (gateway path only): Triage and Policy get policy-derived guidance; replay keeps v2 and its recordings.
+// The v3 prompt set: Triage and Policy get policy-derived guidance; v2 is the default.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
@@ -84,7 +84,7 @@ const policyIn = {
 } as const;
 
 describe('prompt set selection', () => {
-  it('defaults to v2, so replay recording keys do not move', async () => {
+  it('defaults to v2', async () => {
     const t = capture(triageOut);
     await runTriage(deps(t.client), triageIn);
     expect(t.seen[0]?.prompt_version).toBe(TRIAGE_PROMPT_VERSION);
@@ -115,7 +115,7 @@ describe('v3 Policy shows each retrieved precedent\'s D&I band, never its pound 
     expect(p.seen[0]?.system_prompt).not.toContain('999.99');
   });
 
-  it('v2 keeps the exact original wording, so nothing changes for replay', async () => {
+  it('v2 keeps the exact original wording', async () => {
     const p = capture(policyOut);
     await runPolicy(deps(p.client, undefined, hitsTools), policyIn);
     const prompt = p.seen[0]?.system_prompt ?? '';

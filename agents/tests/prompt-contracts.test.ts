@@ -17,7 +17,7 @@ import {
 const dir = new URL('../src/prompts/', import.meta.url);
 const SECTIONS = ['ROLE', 'BOUNDARY', 'TASK', 'GUARDRAILS', 'OUTPUT FORMAT', 'EXAMPLES'] as const;
 
-// v3 is the gateway-only refinement set (Triage and Policy); v2 is what replay recordings were made with.
+// v3 is the refinement set for Triage and Policy; v2 is the default set.
 const AGENTS = [
   { id: 'AGT-01', version: TRIAGE_PROMPT_VERSION, schema: triageModelSchema },
   { id: 'AGT-02', version: EVIDENCE_PROMPT_VERSION, schema: evidenceModelSchema },

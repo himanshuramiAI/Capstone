@@ -9,7 +9,7 @@ Validation guide for the finished slice. It is a run and check guide only; imple
 - Podman v5 or newer with compose support (**not installed on the planning machine; install it before step 2**). On Windows run
   `podman machine init` then `podman machine start`. `podman compose` needs a compose provider (`podman-compose` or `docker-compose`) on the PATH.
 - Registry access to `registry.redhat.io` (`podman login registry.redhat.io`).
-- No model gateway is needed for validation: replay mode is the default.
+- A model gateway is needed to run the stack (`MODEL_GATEWAY_URL`, `MODEL_GATEWAY_TOKEN`, `MODEL_ID_STRONG`). Validation, CI and `npm run eval` need none: they use the built-in synthetic oracle.
 
 ## 1. Configure
 
@@ -17,10 +17,11 @@ Validation guide for the finished slice. It is a run and check guide only; imple
 Copy-Item .env.example .env        # .env is git-ignored; never commit it
 # Edit .env and set strong random values for:
 #   POSTGRES_PASSWORD, APP_RW_PASSWORD, AUDIT_WRITER_PASSWORD, MCP_RO_PASSWORD, EVAL_RO_PASSWORD,
-#   JWT_SIGNING_SECRET (>= 32 random bytes), MCP_SERVICE_TOKEN, MOCK_SERVICE_TOKEN
-# Keep: MODEL_MODE=replay, DEV_AUTH_ENABLED=true, CLOCK_MODE=fixed
+#   JWT_SIGNING_SECRET (>= 32 random bytes), MCP_SERVICE_TOKEN, MOCK_SERVICE_TOKEN,
+#   MODEL_GATEWAY_URL, MODEL_GATEWAY_TOKEN (plus MODEL_ID_FAST and MODEL_ID_STRONG)
+# Keep: DEV_AUTH_ENABLED=true, CLOCK_MODE=fixed
 ```
-Optional, live demo only: set `MODEL_MODE=gateway`, `MODEL_GATEWAY_TOKEN` and `DEMO_STEP_PAUSE_MS=2000` (0 to 10000, pause after each agent starts so the monitor shows progress), then restart the stack. Run the five demo cases from the Manager-only "Run demo cases" panel, or check them with `scripts/e2e-demo.ps1`. Validation, CI and `npm run eval` must stay on replay.
+Optional, live demo only: set `DEMO_STEP_PAUSE_MS=2000` (0 to 10000, pause after each agent starts so the monitor shows progress), then restart the stack. Run the five demo cases from the Manager-only "Run demo cases" panel, or check them with `scripts/e2e-demo.ps1`.
 
 
 
@@ -116,7 +117,7 @@ fields are refused. Cases filed this way behave as in the live run, including th
 ## 8. Scenario E: full evaluation (US5)
 
 ```powershell
-npm run eval            # replays recorded model responses; no network
+npm run eval            # synthetic oracle model; no network
 ```
 
 Expected report (written to `backend/tests/evaluation/report.md`) shows: deterministic rules 100% match; vulnerable cases ending

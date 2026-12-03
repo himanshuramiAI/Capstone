@@ -23,7 +23,7 @@ A complaint is submitted for a non-vulnerable customer with a small, verifiable 
 1. **Given** a non-vulnerable complaint with verified loss GBP 35.00, **When** the pipeline runs, **Then** redress is GBP 35.00 loss plus GBP 25 minor distress and inconvenience, total GBP 60.00, and the case is dispatched automatically.
 2. **Given** a complaint whose composite confidence is 0.9000 or higher, redress is GBP 150.00 or less, and no safety flag is raised, **When** the final gate is evaluated, **Then** route is `STP` and the dispatch is recorded as `DISPATCHED`.
 3. **Given** a complaint that completes the pipeline, **When** an operator reads its audit trail, **Then** every step is present in order and chain verification reports valid.
-4. **Given** the same complaint submitted twice in a replayed run, **When** both runs complete, **Then** outcome, redress and route are identical.
+4. **Given** the same complaint submitted twice against the deterministic oracle, **When** both runs complete, **Then** outcome, redress and route are identical.
 
 ---
 
@@ -89,7 +89,7 @@ An operator runs the 300-complaint synthetic ground-truth suite and receives a r
 
 **Why this priority**: It supplies the evidence that the slice meets its reliability gates, but it needs the pipeline and fixtures first.
 
-**Independent Test**: Run the suite in replay mode with no model access and confirm the report is produced and the zero-tolerance gates read zero.
+**Independent Test**: Run the suite against the synthetic oracle with no model access and confirm the report is produced and the zero-tolerance gates read zero.
 
 **Acceptance Scenarios**:
 
@@ -183,7 +183,7 @@ An operator runs the 300-complaint synthetic ground-truth suite and receives a r
 
 - **FR-036**: System MUST provide a reproducible seed of 300 synthetic complaints meeting the category, channel, vulnerability, deadline, redress-boundary, fault and merchant mix in the data contracts, plus the three gold precedents verbatim, and contain no real customer data.
 - **FR-037**: System MUST keep expected answers (ground truth) inaccessible to agents and the workbench.
-- **FR-038**: System MUST provide a mode in which model responses are replayed from recordings, and an evaluation run that reports the reliability gates.
+- **FR-038**: System MUST provide a deterministic synthetic model oracle for tests and an evaluation run that reports the reliability gates without gateway access.
 - **FR-039**: System MUST provide simulated stand-ins for the four bank systems that are deterministic for a given customer or account, support configurable delay and injected faults, and limit transaction history to 90 days with a window-limited flag.
 
 ### Key Entities

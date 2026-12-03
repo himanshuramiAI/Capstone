@@ -1,4 +1,4 @@
-// T047: end-to-end STP for the gold duplicate-fee case in replay mode (no network, recorded model responses).
+// T047: end-to-end STP for the gold duplicate-fee case with the synthetic oracle (no network).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AgentOutputInvalidError, type CompleteRequest, type ModelClient } from '@clearview/agents';
 import { runPipeline } from '../../src/orchestrator/pipeline.ts';
@@ -19,7 +19,7 @@ const status = async (id: string) =>
     [id],
   )).rows[0]!;
 
-describe('STP pipeline, replay mode', () => {
+describe('STP pipeline, synthetic oracle', () => {
   it('CMP-GOLD-0412 is dispatched straight through for GBP 60.00 with SYSTEM_STP_AUTO in under 120 s', async () => {
     const r = await runPipeline(stack.deps, ID);
     expect(r.outcome).toBe('DISPATCHED');

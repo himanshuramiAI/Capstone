@@ -1,5 +1,5 @@
 // Playwright harness (T090): the real backend API over the in-process test stack (PGlite, mock bank APIs, MCP servers),
-// replay model mode, fixed clock. Seeded cases are run through the pipeline before the API starts listening. Test-only.
+// synthetic oracle model, fixed clock. Seeded cases are run through the pipeline before the API starts listening. Test-only.
 import { buildServer, listen } from '../../src/api/server.ts';
 import { wireApi } from '../../src/api/wire.ts';
 import { loadEnv } from '../../src/config/env.ts';

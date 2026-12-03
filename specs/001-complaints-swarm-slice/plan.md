@@ -10,11 +10,11 @@ Build a greenfield monorepo that runs a four-stage complaints pipeline (Triage, 
 deterministic orchestrator. Every safety-relevant decision (priority and clocks, redress, authority, STP gate,
 letter checklist) is plain TypeScript in the dependency-free `packages/shared` domain module that uses integer
 arithmetic; `agents` and `backend` both depend on it one way, with no circular imports. LLM stages sit behind
-a `ModelClient` port with a live gateway adapter and a recorded-response replay adapter. Bank systems are
+a `ModelClient` port with a live gateway adapter and a test-only synthetic oracle. Bank systems are
 deterministic mock REST services. Four MCP servers (secure-query-executor, context-broker-hybrid-query,
 notification-service, audit-logger) expose the governed data, knowledge, dispatch and audit paths. State and the
 hash-chained audit trail live in PostgreSQL 15 through Prisma. A Next.js plus Carbon Monitoring Workbench gives
-reviewers the HITL queue, case detail and guardrails. A 300-case seeded ground-truth suite, runnable in replay mode,
+reviewers the HITL queue, case detail and guardrails. A 300-case seeded ground-truth suite, runnable against the synthetic oracle,
 proves the reliability gates. Research decisions are in [research.md](./research.md).
 
 ## Technical Context
@@ -30,7 +30,7 @@ Not used on purpose: decimal.js, seedrandom and date-fns-tz (no release in over 
 
 **Storage**: PostgreSQL 15 (`registry.redhat.io/rhel9/postgresql-15`). Prisma schema for the seven source tables plus `letters`, `notifications`, `precedents`, `review_actions` and a separate `ground_truth` schema. Roles: `app_rw` (no write on `audit_logs` except INSERT), `audit_writer` (INSERT, SELECT only), `mcp_ro` (read-only), `eval_ro` (only role with access to `ground_truth`).
 
-**Testing**: Vitest 5 for unit, contract and integration; the 300-case ground-truth suite is a Vitest project run in replay mode; Playwright for three workbench journeys.
+**Testing**: Vitest 5 for unit, contract and integration; the 300-case ground-truth suite is a Vitest project run against the synthetic oracle; Playwright for three workbench journeys.
 
 **Target Platform**: Linux containers via `podman compose` (reading the standard `docker-compose.yml`) on a developer machine; no production deployment. Podman is not installed on the current machine (see quickstart prerequisites).
 
@@ -53,7 +53,7 @@ Not used on purpose: decimal.js, seedrandom and date-fns-tz (no release in over 
 | III. Audit | Append-only, hash-chained, INSERT and SELECT only, audit before next step | PASS | PASS: `audit_writer` role, update/delete trigger as defence in depth, per-complaint advisory lock, unique `(complaint_id, seq)` |
 | IV. Contract-First | Names verbatim from data-contracts; agents hold no DB credentials; ground truth isolated | PASS | PASS: enums generated from one `domain/enums.ts` shared by Prisma, zod, OpenAPI and the frontend; `ground_truth` schema readable only by `eval_ro` |
 | V. Test-First | Boundary, gold, write-denied and 300-case tests; Vitest | PASS | PASS: test tasks precede implementation tasks in `/speckit-tasks`; suite layout in Project Structure |
-| VI. Synthetic and Deterministic | One clock, deterministic mocks, replay mode, seeded generator, model ids in config | PASS | PASS: `Clock` port with fixed anchor `2026-03-02T09:00:00Z`; `ModelClient` port with replay adapter; seed script uses PRNG seed `CLEARVIEW-2026` |
+| VI. Synthetic and Deterministic | One clock, deterministic mocks, synthetic oracle, seeded generator, model ids in config | PASS | PASS: `Clock` port with fixed anchor `2026-03-02T09:00:00Z`; `ModelClient` port with gateway adapter and test-only synthetic oracle; seed script uses PRNG seed `CLEARVIEW-2026` |
 | Tech and Security | Latest stable packages, no 0.0.0.0, Red Hat minimal non-root images, `.gitignore`, structured logs | PASS WITH ONE JUSTIFIED EXCEPTION | Next.js 16.4.6 is now the approved version (constitution 1.1.0). The only deviation from "latest" is TypeScript 6.0.3, see Complexity Tracking |
 
 **Result**: no unjustified violations. One justified deviation is recorded below.
@@ -80,7 +80,7 @@ specs/001-complaints-swarm-slice/
 ### Source Code (repository root)
 
 ```text
-.gitignore                       # .env, .bob/skills, node_modules, coverage, recordings cache
+.gitignore                       # .env, .bob/skills, node_modules, coverage
 .env.example
 docker-compose.yml               # postgres, backend, mocks, mcp, frontend; all ports bound to 127.0.0.1
 package.json                     # npm workspaces: backend, frontend, agents, db, packages/shared
@@ -107,9 +107,8 @@ agents/
 │   ├── evidence/                # AGT-02
 │   ├── policy/                  # AGT-03
 │   ├── draft/                   # AGT-04
-│   ├── model-client/            # ModelClient port, gateway adapter, replay adapter
+│   ├── model-client/            # ModelClient port, gateway adapter
 │   └── prompts/                 # versioned prompt files
-├── recordings/                  # recorded model responses keyed by hash(agent, prompt_version, input)
 └── tests/
 
 backend/
@@ -125,7 +124,7 @@ backend/
     ├── unit/                    # domain (imported from @clearview/shared), boundary and gold-precedent tests
     ├── contract/                # OpenAPI, MCP, mock API contracts
     ├── integration/             # Postgres-backed: audit chain, role denial, pipeline
-    └── evaluation/              # 300-case ground-truth suite (replay mode)
+    └── evaluation/              # 300-case ground-truth suite (synthetic oracle)
 
 frontend/
 ├── src/
@@ -152,4 +151,4 @@ domain module lives in `packages/shared` so that `agents` and `backend` can both
 | TypeScript 6.0.3 instead of latest stable 7.0.2 | `typescript-eslint` 8.74.0 declares support for `typescript >=4.8.4 <6.1.0`; TypeScript 7 would break the lint gate required by the constitution | Dropping ESLint removes a required quality gate. Revisit when typescript-eslint adds TypeScript 7 support |
 | Five workspace projects (frontend, backend, agents, db, packages/shared) | Four are fixed by the requester's folder list. `packages/shared` holds the pure domain so `agents` and `backend` depend on it one way. Previously `agents` needed `backend/src/domain` while `backend` imported `agents`, which is a cycle | Keeping the domain in `backend/` creates that cycle; duplicating it in `agents` breaks the single-source rule for DET code |
 | Own BigInt fixed-point money and PRNG, canonical JSON | Latest `decimal.js` (July 2025) and `seedrandom` (2022) fail the 6-month maintenance check | Adding unmaintained dependencies violates security policy §1; the code is under 100 lines and fully testable |
-| `ModelClient` port with two adapters | Replay mode is mandated (FR-038, constitution VI) and the ICA gateway protocol is an open question | Calling the gateway directly from agents would make CI depend on network and credentials |
+| `ModelClient` port with a gateway adapter and a test-only oracle | The synthetic oracle is mandated for tests (FR-038, constitution VI) and the ICA gateway protocol is an open question | Calling the gateway directly from agents would make CI depend on network and credentials |

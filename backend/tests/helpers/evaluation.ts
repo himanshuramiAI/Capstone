@@ -1,4 +1,4 @@
-// Shared by the evaluation tests (T103, T114): the 300-case suite through the real pipeline in replay mode. The ground
+// Shared by the evaluation tests (T103, T114): the 300-case suite through the real pipeline with the synthetic oracle. The ground
 // truth is read only through an `eval_ro` executor; nothing is written to application tables by the evaluation itself.
 import { loadSuite } from '@clearview/db/suite';
 import { runEvaluation } from '../../src/evaluation/runner.ts';
@@ -23,7 +23,6 @@ export const runSuite = async (o: { mockLatencyMs?: { min: number; max: number }
   const cases = loadSuite();
   const stack = await startStack({
     cases,
-    model: 'replay',
     faultsEnabled: true,
     ...(o.mockLatencyMs ? { mockLatencyMs: o.mockLatencyMs } : {}),
   });

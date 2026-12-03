@@ -3,20 +3,20 @@
 This file provides guidance to agents when working with code in this repository.
 
 ## Commands (run from repo root)
-- `npm ci`, `npm run lint`, `npm run typecheck`, `npm test` (unit + contract), `npm run test:integration` (integration + security; in-process PGlite, no container), `npm run eval` (300 cases, replay mode, writes `backend/tests/evaluation/report.md`), `npm run check:graph` (workspace cycles; run after touching any `package.json`).
+- `npm ci`, `npm run lint`, `npm run typecheck`, `npm test` (unit + contract), `npm run test:integration` (integration + security; in-process PGlite, no container), `npm run eval` (300 cases, test-only `OracleModelClient`, writes `backend/tests/evaluation/report.md`), `npm run check:graph` (workspace cycles; run after touching any `package.json`).
 - **Single test file**: `npx vitest run <file> --project unit` (projects: `unit`, `contract`, `integration`, `evaluation`; the project must match the directory the file is listed under in `vitest.workspace.ts`). By name: add `-t "<test name>"`.
 - Coverage gate: `npx vitest run --coverage --project unit` (100% lines on `packages/shared/src/domain/**`, excluding `index.ts`).
-- `npm run seed` / `seed:all` need `MIGRATION_DATABASE_URL` and role passwords. `npm run recordings` regenerates `agents/recordings/`. Changing seed fixtures or the generator changes every recording key and expected value: rerun `npm run recordings`, then `npm run eval`.
+- `npm run seed` / `seed:all` need `MIGRATION_DATABASE_URL` and role passwords. Changing seed fixtures changes the oracle's expected values: rerun `npm run eval`.
 - Bring-up (container engine is **Podman**, not Docker; the file is still named `docker-compose.yml`). On Windows/macOS never run plain `podman compose up`: services bind loopback inside the container, so the browser gets `ERR_EMPTY_RESPONSE`. Always pass both files: `podman compose -f docker-compose.yml -f docker-compose.local-host.yml up --build -d` (local demo only, not CI). Reset to clean demo data with the same `-f` pair plus `down -v`. Open `http://127.0.0.1:3000` (not `localhost`). Full runbook incl. repair steps: `explanation/RUNBOOK-WINDOWS.md` (git-ignored folder).
 - No-container fallback: `npx tsx backend/tests/helpers/e2e-server.ts` (in-process Postgres, 3 gold cases only), then `BACKEND_URL=http://127.0.0.1:4000 npx next start --hostname 127.0.0.1 --port 3000` in `frontend/`.
 - Smoke test against a running stack: `powershell -NoProfile -File scripts/e2e-smoke.ps1` (expects `Failures: 0`; runs all 300 cases and mutates demo data, so reset afterwards).
-- Dev auth: `POST /v1/auth/dev-token` with `{"role":"MANAGER"}` (roles ANALYST, TEAM_LEAD, MANAGER, INTERNAL_OMBUDSMAN); `DEV_AUTH_ENABLED=true` requires `APP_NODE_ENV=development`. Keep `MODEL_MODE=replay`, `CLOCK_MODE=fixed`.
+- Dev auth: `POST /v1/auth/dev-token` with `{"role":"MANAGER"}` (roles ANALYST, TEAM_LEAD, MANAGER, INTERNAL_OMBUDSMAN); `DEV_AUTH_ENABLED=true` requires `APP_NODE_ENV=development`. Keep `CLOCK_MODE=fixed`. The backend needs `MODEL_GATEWAY_URL`, `MODEL_GATEWAY_TOKEN` and `MODEL_ID_STRONG` to start.
 
 ## Stack and layout
 - TypeScript 6.0.3 strict (deliberately not 7: typescript-eslint 8.74 caps at <6.1) on Node >=26 (native `Temporal`, Europe/London), Fastify + zod backend, Next.js 16.4.6 + IBM Carbon, PostgreSQL 15 + Prisma 7, Vitest 5. All dependency versions are exact-pinned; do not bump without checking maintenance and typescript-eslint support.
 - Not used on purpose: `decimal.js`, `seedrandom`, `date-fns-tz`. Use own BigInt fixed-point money (integer pence), integer ten-thousandths for confidence, a seeded PRNG (seed `CLEARVIEW-2026`) and native Temporal.
 - npm workspaces: `packages/shared` (`@clearview/shared`, pure DET domain in `src/domain/`, no I/O), `agents`, `db`, `backend`, `frontend`. Direction, no cycles: `shared` imports nothing; `agents` and `db` import `shared` only; `backend` imports `shared`, `agents`, `db` (`/fixtures`, `/client`, `/suite` subpaths); `frontend` imports `shared` only. Enforced by `no-restricted-imports` in `eslint.config.js`. Domain unit tests live in `backend/tests/unit/`, not in `shared`.
-- Model ids (currently `gemini-3.7-flash` fast and `claude-sonnet-5-5` strong; see `docs/model-card.md`) are config, never hard-coded. `ModelClient` port with gateway and replay adapters (recordings in `agents/recordings/`, keyed by hash of agent + prompt_version + input).
+- Model ids (currently `gemini-3.7-flash` fast and `claude-sonnet-5-5` strong; see `docs/model-card.md`) are config, never hard-coded. `ModelClient` port with the gateway adapter at runtime; tests and `npm run eval` use the test-only `OracleModelClient` (`backend/src/evaluation/oracle.ts`).
 - Services bind `127.0.0.1` only; containers from `registry.redhat.io` minimal images, non-root, read-only root fs. Secrets via env vars; `.env.example` only, `.env` git-ignored.
 
 ## Code style (enforced by tooling unless noted)

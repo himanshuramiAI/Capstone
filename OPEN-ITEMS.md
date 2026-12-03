@@ -43,7 +43,7 @@ Details: `docs/model-card.md` section 5 and `docs/ai-governance-live-validation.
 
 ## 4. Quality limitations to keep in mind
 
-- **RISK** Replay recordings (`agents/recordings/`, 1,200 files + `MANIFEST.json`) are synthetic stand-ins from the seeded oracle, regenerated for the v2 prompts. The replay evaluation gates (300 cases, 0 vulnerable STP, recall 100%, 300/300 audit chains valid) prove the pipeline and deterministic rules, not live model quality. Live model quality is in section 3a.
+- **RISK** The 300-case evaluation (`npm run eval`) runs on the seeded synthetic oracle (`backend/src/evaluation/oracle.ts`), not a live model. Its gates (300 cases, 0 vulnerable STP, recall 100%, 300/300 audit chains valid) prove the pipeline and deterministic rules, not live model quality. Live model quality is in section 3a.
 - **RISK** The AI-use disclosure paragraph in customer letters is `[synthesized]` wording and needs Compliance sign-off.
 - **RISK** PII masking and the prompt-injection scan are rule-based (English, UK formats). They reduce risk and do not remove it.
 - **RISK** The fairness slice in the evaluation report is report-only and runs on synthetic data with a generated group mix. It shows the mechanism, not real-world fairness.

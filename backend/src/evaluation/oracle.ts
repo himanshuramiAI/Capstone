@@ -1,5 +1,5 @@
-// Synthetic model oracle: answers each agent from the seeded case's ModelPlan. It is the "model" that the recorded
-// responses in agents/recordings/ were captured from, so replay is exact. Never used in production (MODEL_MODE=replay|gateway).
+// Synthetic model oracle: answers each agent from the seeded case's ModelPlan. It is the deterministic, offline model used by
+// tests and the evaluation suite. Never wired at runtime: the backend only builds the gateway client.
 import type { CompleteRequest, CompleteResult, ModelClient } from '@clearview/agents';
 import { caseByComplaintId, type ModelPlan } from '@clearview/db/fixtures';
 

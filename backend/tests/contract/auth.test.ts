@@ -9,7 +9,6 @@ const baseEnv = {
   JWT_SIGNING_SECRET: SECRET,
   MCP_SERVICE_TOKEN: 'mcp-token-0123456789abcdef',
   MOCK_SERVICE_TOKEN: 'mock-token-0123456789abcdef',
-  MODEL_MODE: 'replay',
   CLOCK_MODE: 'fixed',
   CLOCK_FIXED_ANCHOR: '2026-03-02T09:00:00Z',
 };

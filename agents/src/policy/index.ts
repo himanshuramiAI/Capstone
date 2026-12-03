@@ -101,7 +101,7 @@ export const runPolicy = async (deps: AgentDeps, i: PolicyInput, timeoutMs: numb
     }));
 
   const version = deps.prompt_set === 'v3' ? 'policy.v3' : POLICY_PROMPT_VERSION;
-  // v3 also shows each precedent's own D&I band (knowledge-base data, never its pound totals); v2 wording is unchanged for replay.
+  // v3 also shows each precedent's own D&I band (knowledge-base data, never its pound totals); v2 wording is unchanged.
   const bandOf = new Map(
     hits.filter((h) => str(h.collection) === 'PRECEDENTS').map((h) => [str(h.doc_id), str(asRecord(h.attributes).di_band)] as const),
   );

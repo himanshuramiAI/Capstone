@@ -3,7 +3,7 @@
 // raw telemetry and checkpointing per-case results to disk.
 // Usage: node --env-file=.env --import tsx scripts/live-eval.ts [--preset pilot|all] [--repeat N] [--concurrency N] [--out <dir>] [CMP-IDS...]
 import { join } from 'node:path';
-import { GatewayModelClient, ReplayModelClient, type ModelClient } from '@clearview/agents';
+import { GatewayModelClient } from '@clearview/agents';
 import { loadSuite } from '@clearview/db/suite';
 import { CapturingModelClient } from '../backend/src/evaluation/capture-client.ts';
 import {
@@ -12,7 +12,7 @@ import {
   type LiveEvalStackInstance,
 } from '../backend/src/evaluation/live-runner.ts';
 import { pgliteExecutor } from '../backend/tests/helpers/pglite.ts';
-import { RECORDINGS_DIR, startStack } from '../backend/tests/helpers/stack.ts';
+import { startStack } from '../backend/tests/helpers/stack.ts';
 
 const parseArgs = () => {
   const args = process.argv.slice(2);
@@ -71,30 +71,26 @@ const need = (k: string): string => {
 
 const main = async (): Promise<void> => {
   const config = parseArgs();
-  const mode = process.env.MODEL_MODE ?? 'gateway';
 
   process.stdout.write(
-    `[live-eval] Starting live evaluation: ${config.complaintIds.length} complaints, repeat=${config.repeat}, concurrency=${config.concurrency}, mode=${mode}\n`,
+    `[live-eval] Starting live evaluation: ${config.complaintIds.length} complaints, repeat=${config.repeat}, concurrency=${config.concurrency}\n`,
   );
   process.stdout.write(`[live-eval] Checkpoints output directory: ${config.outDir}\n`);
 
-  let baseModel: ModelClient;
-  if (mode === 'replay') {
-    baseModel = new ReplayModelClient(RECORDINGS_DIR);
-  } else {
-    const strong = need('MODEL_ID_STRONG');
-    const url = need('MODEL_GATEWAY_URL');
-    const token = need('MODEL_GATEWAY_TOKEN');
-    const noTemperatureModels = (process.env.MODEL_NO_TEMPERATURE ?? '')
-      .split(',')
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0);
-    baseModel = new GatewayModelClient({ url, token, modelId: strong, noTemperatureModels });
-  }
+  const strong = need('MODEL_ID_STRONG');
+  const fast = need('MODEL_ID_FAST');
+  const noTemperatureModels = (process.env.MODEL_NO_TEMPERATURE ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+  const baseModel = new GatewayModelClient({
+    url: need('MODEL_GATEWAY_URL'),
+    token: need('MODEL_GATEWAY_TOKEN'),
+    modelId: strong,
+    noTemperatureModels,
+  });
 
   const capturing = new CapturingModelClient(baseModel);
-  const fast = process.env.MODEL_ID_FAST ?? (mode === 'replay' ? 'replay-fast' : need('MODEL_ID_FAST'));
-  const strong = process.env.MODEL_ID_STRONG ?? (mode === 'replay' ? 'replay-strong' : need('MODEL_ID_STRONG'));
 
   const createStackInstance = async (): Promise<LiveEvalStackInstance> => {
     const stack = await startStack({
@@ -104,10 +100,7 @@ const main = async (): Promise<void> => {
       withPrecedents: true,
     });
     stack.deps.agents.models = { fast, strong };
-    if (process.env.PROMPT_SET === 'v3') {
-      if (mode === 'replay') throw new Error('PROMPT_SET=v3 needs MODEL_MODE=gateway');
-      stack.deps.agents.prompt_set = 'v3';
-    }
+    if (process.env.PROMPT_SET === 'v3') stack.deps.agents.prompt_set = 'v3';
     return {
       deps: stack.deps,
       evalSql: pgliteExecutor(stack.db, 'eval_ro'),

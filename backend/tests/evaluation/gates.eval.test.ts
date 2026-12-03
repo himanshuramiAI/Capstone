@@ -1,4 +1,4 @@
-// T103: the brief's gates over the 300-case replay run. Offline: recorded model responses, in-process Postgres.
+// T103: the brief's gates over the 300-case run. Offline: synthetic oracle model, in-process Postgres.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -16,7 +16,7 @@ beforeAll(async () => {
 }, 600_000);
 afterAll(async () => run?.stack.close());
 
-describe('evaluation gates (300 cases, replay mode)', () => {
+describe('evaluation gates (300 cases, synthetic oracle)', () => {
   it('runs all 300 cases', () => {
     expect(run.gates.cases).toBe(300);
     expect(run.data.actual).toHaveLength(300);

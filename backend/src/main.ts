@@ -1,8 +1,7 @@
 // Composition root of the `backend` service: HTTP API, orchestrator and deadline sweep. It reaches the mock bank APIs and the
 // four MCP servers (separate `mocks` and `mcp` services) over 127.0.0.1. Agents hold no database credentials: only this
 // process (role app_rw) and the audit reader (role audit_writer, read side of GET .../audit) connect to Postgres.
-import { fileURLToPath } from 'node:url';
-import { GatewayModelClient, ReplayModelClient, type ModelClient } from '@clearview/agents';
+import { GatewayModelClient, type ModelClient } from '@clearview/agents';
 import { ANCHOR, BANK_HOLIDAYS_2026 } from '@clearview/db/fixtures';
 import { FixedClock, SystemClock, type Clock } from '@clearview/shared';
 import { mcpAuditPort, mcpNotify, mcpToolPort, restPort, type McpUrls } from './adapters/clients.ts';
@@ -14,12 +13,9 @@ import { executorForRole } from './persistence/connections.ts';
 import type { OrchestratorDeps } from './orchestrator/context.ts';
 import { startDeadlineSweep } from './sweep/deadline-sweep.ts';
 
-const RECORDINGS = fileURLToPath(new URL('../../agents/recordings/', import.meta.url));
-
 const modelFor = (env: Env): ModelClient => {
-  if (env.MODEL_MODE === 'replay') return new ReplayModelClient(RECORDINGS);
   if (!env.MODEL_GATEWAY_URL || !env.MODEL_GATEWAY_TOKEN || !env.MODEL_ID_STRONG) {
-    throw new Error('MODEL_MODE=gateway needs MODEL_GATEWAY_URL, MODEL_GATEWAY_TOKEN and MODEL_ID_STRONG');
+    throw new Error('the model gateway needs MODEL_GATEWAY_URL, MODEL_GATEWAY_TOKEN and MODEL_ID_STRONG');
   }
   return new GatewayModelClient({
     url: env.MODEL_GATEWAY_URL,
@@ -48,7 +44,7 @@ export const main = async (): Promise<void> => {
         env.MOCK_SERVICE_TOKEN,
       ),
       // Model ids are configuration only (never hard-coded).
-      models: { fast: env.MODEL_ID_FAST ?? 'replay-fast', strong: env.MODEL_ID_STRONG ?? 'replay-strong' },
+      models: { fast: env.MODEL_ID_FAST, strong: env.MODEL_ID_STRONG },
       holidays: BANK_HOLIDAYS_2026,
     },
     notify: mcpNotify(urls, env.MCP_SERVICE_TOKEN),

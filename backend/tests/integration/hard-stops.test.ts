@@ -1,4 +1,4 @@
-// T072: each hard stop in isolation, over the real pipeline in replay mode. One stack, nine seeded hard-stop cases plus gold.
+// T072: each hard stop in isolation, over the real pipeline with the synthetic oracle. One stack, nine seeded hard-stop cases plus gold.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runPipeline } from '../../src/orchestrator/pipeline.ts';
 import { startStack, type Stack } from '../helpers/stack.ts';

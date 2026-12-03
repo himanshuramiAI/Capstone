@@ -52,8 +52,9 @@ Rationale: the reliability gates in the implementation brief are the acceptance 
 All data MUST be synthetic; no real PII enters fixtures, seeds, logs or prompts. All components MUST
 read time from one injectable clock anchored to a fixed seed timestamp. Mock bank APIs MUST be
 deterministic per `customer_id`/`account_id`, with configurable latency, fault injection and the
-90-day T24 window with `window_limited`. Model calls MUST support a recorded-response replay mode so
-CI runs without gateway access. The seed MUST be idempotent and reproducible from a fixed random
+90-day T24 window with `window_limited`. Runtime model calls MUST go through the live gateway
+only; tests and the evaluation suite MUST run against a deterministic synthetic oracle so CI runs without
+gateway access. The seed MUST be idempotent and reproducible from a fixed random
 seed. Model identifiers MUST be configuration, never code.
 Rationale: deadline and ground-truth assertions are only exact if the environment is deterministic.
 
@@ -105,4 +106,4 @@ PATCH for clarifications. All specs, plans and reviews MUST verify compliance, a
 that departs from these principles MUST be justified in the plan's complexity tracking. Runtime
 guidance for agents lives in `AGENTS.md`.
 
-**Version**: 1.1.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28
+**Version**: 1.2.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28

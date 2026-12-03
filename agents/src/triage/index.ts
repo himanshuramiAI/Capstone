@@ -35,7 +35,7 @@ export class InjectionSuspectedError extends Error {
 }
 
 /**
- * The exact object sent to the model and hashed into the recording key. Exported so recordings can be generated.
+ * The exact object sent to the model.
  * Account, card, contact and similar identifiers are masked first (INF-09); text without them is unchanged, so its key is too.
  */
 export const triageModelInput = (i: TriageInput) => ({

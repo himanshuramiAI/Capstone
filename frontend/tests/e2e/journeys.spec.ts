@@ -1,4 +1,4 @@
-// T090: three journeys against the built workbench and the real backend (replay model, fixed clock).
+// T090: three journeys against the built workbench and the real backend (synthetic oracle model, fixed clock).
 import { expect, test, type Page } from '@playwright/test';
 
 const chooseRole = async (page: Page, role: string): Promise<void> => {

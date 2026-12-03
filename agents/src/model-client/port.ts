@@ -8,21 +8,12 @@ export class AgentOutputInvalidError extends Error {
   }
 }
 
-export class RecordingMissingError extends Error {
-  readonly key: string;
-  constructor(key: string) {
-    super(`no recording for key ${key}`);
-    this.name = 'RecordingMissingError';
-    this.key = key;
-  }
-}
-
 export interface CompleteRequest<T> {
   agent_id: string;
   prompt_version: string;
   input: unknown;
   schema: ZodType<T>;
-  /** Prompt text for live adapters. Not part of the recording key and never logged. */
+  /** Prompt text sent to the model. Never logged. */
   system_prompt?: string;
   /** Model id from configuration (MODEL_ID_FAST or MODEL_ID_STRONG). Never hard-coded. */
   model_id?: string | undefined;
@@ -35,7 +26,7 @@ export interface CompleteResult<T> {
   model_id: string;
 }
 
-/** Port used by every agent. Adapters: replay (default), gateway, and a recording wrapper. */
+/** Port used by every agent. The runtime adapter is the gateway client; tests inject their own implementations. */
 export interface ModelClient {
   complete<T>(req: CompleteRequest<T>): Promise<CompleteResult<T>>;
 }

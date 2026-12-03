@@ -1,4 +1,4 @@
-// T108: runs every seeded complaint through the real pipeline (replay mode) with bounded concurrency, then reads the results
+// T108: runs every seeded complaint through the real pipeline (synthetic oracle model) with bounded concurrency, then reads the results
 // and the ground truth back through the read-only `eval_ro` connection only. Nothing here writes to application tables:
 // the pipeline writes through its own `app_rw` executor, the evaluation reads through `eval_ro` (SELECT grants only).
 import { AuditStore } from '../persistence/audit-store.ts';

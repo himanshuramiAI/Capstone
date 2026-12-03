@@ -12,7 +12,7 @@ build follows `specs/001-complaints-swarm-slice/` (`spec.md`, `plan.md`, `tasks.
   `podman compose` (needs `podman-compose` or `docker-compose` installed as the compose provider), and an authenticated login to
   `registry.redhat.io` (`podman login registry.redhat.io`). The base images are Red Hat UBI 9 minimal; the exact Node 26 tag is still unconfirmed
   (see `specs/001-complaints-swarm-slice/research.md`), so override it with `--build-arg NODE_IMAGE=...` if needed.
-- No model gateway is needed: replay mode is the default.
+- A reachable model gateway: the backend calls the live models (`MODEL_GATEWAY_URL`, `MODEL_GATEWAY_TOKEN`, `MODEL_ID_STRONG`) and refuses to start without them. Tests and `npm run eval` need no gateway: they use a built-in synthetic oracle.
 
 ## One-command start
 
@@ -51,24 +51,23 @@ The compose file keeps the standard name `docker-compose.yml`; Podman reads it a
 | `npm run typecheck` | `tsc --noEmit` for the root and every workspace |
 | `npm test` | unit and contract tests |
 | `npm run test:integration` | integration and security tests (in-process Postgres through PGlite, no container needed) |
-| `npm run eval` | the 300-case evaluation in replay mode; writes `backend/tests/evaluation/report.md` |
+| `npm run eval` | the 300-case evaluation with the synthetic oracle (no network); writes `backend/tests/evaluation/report.md` |
+| `npm run live:eval` | the live evaluation against the model gateway (needs the gateway variables in `.env`) |
 | `npm run seed` / `npm run seed:all` | seed gold and hard-stop cases / the full 300 cases (needs `MIGRATION_DATABASE_URL` and the role passwords) |
-| `npm run recordings` | regenerate `agents/recordings/` from the seeded oracle (synthetic stand-ins) |
 | `npm run check:graph` | fail on a workspace dependency cycle (run after touching any `package.json`) |
 | `npx vitest run <file> --project unit` | one test file; projects are `unit`, `contract`, `integration`, `evaluation` |
 
 Domain code in `packages/shared/src/domain/` must keep 100% line coverage (`npx vitest run --coverage --project unit`).
 
-## Replay mode versus gateway mode
+## Model access
 
-- `MODEL_MODE=replay` (default): model responses come from `agents/recordings/`, keyed by a hash of agent, prompt version and
-  input. Nothing leaves the machine and runs are repeatable. The recordings in this repository are **synthetic stand-ins**
-  produced by the seeded oracle (see `agents/recordings/MANIFEST.json`), not live model output.
-- `MODEL_MODE=gateway`: calls an OpenAI-style gateway (`<MODEL_GATEWAY_URL>/chat/completions`, temperature 0, JSON object
-  output). Set `MODEL_GATEWAY_URL` (the base, for example `.../v1/chat-models`), `MODEL_GATEWAY_TOKEN` and the model ids
+- **Runtime**: the backend always calls an OpenAI-style gateway (`<MODEL_GATEWAY_URL>/chat/completions`, temperature 0, JSON
+  object output). Set `MODEL_GATEWAY_URL` (the base, for example `.../v1/chat-models`), `MODEL_GATEWAY_TOKEN` and the model ids
   (`MODEL_ID_FAST`, `MODEL_ID_STRONG`); ids are configuration only and must exist in the gateway's `GET <base>/models` list.
-  Wrap the gateway client in `RecordingModelClient` (`agents/src/model-client/record.ts`) to capture a live recording that
-  replay mode can reproduce. Changing a prompt version changes the replay keys: rerun `npm run recordings`.
+  `PROMPT_SET` selects the Triage and Policy prompts (`v2` baseline, `v3` refined).
+- **Tests and `npm run eval`**: the pipeline runs against `OracleModelClient` (`backend/src/evaluation/oracle.ts`), a seeded,
+  deterministic stand-in that answers from each case's plan. It is test-only and never wired at runtime. It proves the pipeline
+  and the deterministic rules, not live model quality.
 - Controls before any model call: PII masking and a prompt-injection scan on complaint text. See `docs/model-card.md`.
 
 The model never sets the route, SLA, redress, authority or the STP gate: those are deterministic code.

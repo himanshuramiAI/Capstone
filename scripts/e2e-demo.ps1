@@ -1,4 +1,4 @@
-# Live demo scenario against a running stack (gateway or replay): runs the five demo complaints through POST /v1/demo/run as a
+# Live demo scenario against a running stack (live model gateway): runs the five demo complaints through POST /v1/demo/run as a
 # Manager, polls until each reaches a resting status, prints the outcome and agent latencies, then approves CMP-GOLD-0094 as a
 # Team Lead and escalates CMP-900003 as a Manager. Reads no secrets: it uses the development role selector only.
 # Run against a fresh seed (the five cases must still be RECEIVED). Usage: powershell -NoProfile -File scripts/e2e-demo.ps1

@@ -23,7 +23,6 @@
     "live:eval": "tsx scripts/live-eval.ts",
     "seed": "npm run seed --workspace @clearview/db",
     "seed:all": "npm run seed:all --workspace @clearview/db",
-    "recordings": "tsx scripts/generate-recordings.ts",
     "check:graph": "tsx scripts/check-workspace-graph.ts",
     "live:score": "tsx scripts/live-score.ts"
   },

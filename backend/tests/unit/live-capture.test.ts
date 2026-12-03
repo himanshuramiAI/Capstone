@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { AgentOutputInvalidError, type CompleteRequest, type CompleteResult, type ModelClient } from '@clearview/agents';
 import { CapturingModelClient } from '../../src/evaluation/capture-client.ts';
 import { PILOT_COMPLAINT_IDS, runLiveEvaluation, type CaseCheckpoint } from '../../src/evaluation/live-runner.ts';
-import { startStack, RECORDINGS_DIR } from '../helpers/stack.ts';
+import { startStack } from '../helpers/stack.ts';
 import { pgliteExecutor } from '../helpers/pglite.ts';
 
 const TEST_OUT_DIR = fileURLToPath(new URL('./tmp-live-eval-test', import.meta.url));
@@ -315,30 +315,6 @@ describe('Live evaluation runner and checkpointing', () => {
     expect(existsSync(join(TEST_OUT_DIR, 'run-1', 'CMP-GOLD-0412.json'))).toBe(true);
     expect(existsSync(join(TEST_OUT_DIR, 'run-2', 'CMP-GOLD-0412.json'))).toBe(true);
   }, 60_000);
-
-  it('never writes anything under agents/recordings/', async () => {
-    const stub = new StubModelClient();
-    const capturing = new CapturingModelClient(stub);
-    const stack = await startStack({ model: capturing });
-
-    const beforeCount = existsSync(RECORDINGS_DIR) ? readdirSync(RECORDINGS_DIR).length : 0;
-
-    try {
-      await runLiveEvaluation({
-        deps: stack.deps,
-        evalSql: pgliteExecutor(stack.db, 'eval_ro'),
-        complaintIds: ['CMP-GOLD-0412'],
-        capturingClient: capturing,
-        outDir: TEST_OUT_DIR,
-        repeat: 1,
-      });
-
-      const afterCount = existsSync(RECORDINGS_DIR) ? readdirSync(RECORDINGS_DIR).length : 0;
-      expect(afterCount).toBe(beforeCount);
-    } finally {
-      await stack.close();
-    }
-  }, 30_000);
 
   it('has valid pilot preset ids', () => {
     expect(PILOT_COMPLAINT_IDS).toContain('CMP-GOLD-0412');

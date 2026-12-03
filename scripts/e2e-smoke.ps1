@@ -1,4 +1,4 @@
-# End-to-end smoke test against the running compose stack (127.0.0.1 only). Replay mode, synthetic data.
+# End-to-end smoke test against the running compose stack (127.0.0.1 only). Live model gateway, synthetic data.
 # Usage: powershell -File scripts/e2e-smoke.ps1
 $ErrorActionPreference = 'Stop'
 $b = 'http://127.0.0.1:4000'

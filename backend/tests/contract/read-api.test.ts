@@ -1,5 +1,5 @@
 // T088: read routes against contracts/backend-api.openapi.yaml: list (filters, sort, pagination), summary (five KPIs) and audit
-// (json, csv, chain verification). Replay mode over the real pipeline.
+// (json, csv, chain verification). Synthetic oracle model over the real pipeline.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FCA_DRIVERS } from '@clearview/shared';
 import { signToken } from '../../src/api/auth.ts';

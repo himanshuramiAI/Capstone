@@ -1,4 +1,4 @@
-// T082: reviewer journeys through the service layer over the real pipeline (replay mode): approval and dispatch, refusal,
+// T082: reviewer journeys through the service layer over the real pipeline (synthetic oracle model): approval and dispatch, refusal,
 // letter edit, failed dispatch, escalation and re-triage.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {

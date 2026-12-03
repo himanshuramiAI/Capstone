@@ -1,6 +1,4 @@
 export * from './model-client/port.ts';
-export { ReplayModelClient, recordingKey } from './model-client/replay.ts';
-export { RecordingModelClient } from './model-client/record.ts';
 export { GatewayModelClient, type GatewayConfig } from './model-client/gateway.ts';
 export * from './common.ts';
 export * from './schemas.ts';

@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 
-// Two servers, both on 127.0.0.1: the e2e backend harness (PGlite, replay model, fixed clock) and the built Next.js app.
+// Two servers, both on 127.0.0.1: the e2e backend harness (PGlite, synthetic oracle model, fixed clock) and the built Next.js app.
 // The app is NOT built here: `npm run test:e2e` builds once first. Locally, servers already running are reused, so a
 // development loop of `npx tsx backend/tests/helpers/e2e-server.ts` plus `npx next start` skips startup entirely.
 const reuse = !process.env.CI;

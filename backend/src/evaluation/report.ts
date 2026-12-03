@@ -264,7 +264,7 @@ export const renderReport = (g: GateResults, fairness?: FairnessSlice): string =
   return [
     '# Evaluation report',
     '',
-    `Cases: ${g.cases}. Model mode: replay (synthetic recordings). All data is synthetic.`,
+    `Cases: ${g.cases}. Model: synthetic oracle (seeded plan, no live model). All data is synthetic.`,
     '',
     '## Gates',
     '',

@@ -10,8 +10,7 @@ const schema = z.object({
   JWT_SIGNING_SECRET: z.string().min(32),
   MCP_SERVICE_TOKEN: z.string().min(16),
   MOCK_SERVICE_TOKEN: z.string().min(16),
-  MODEL_MODE: z.enum(['replay', 'gateway']).default('replay'),
-  // v3 = gateway-only refined prompts for Triage and Policy; replay recordings exist for v2 only.
+  // v3 = refined prompts for Triage and Policy; v2 = baseline.
   PROMPT_SET: z.enum(['v2', 'v3']).default('v2'),
   // Comma separated model ids that only accept the default temperature (for example the Claude models).
   MODEL_NO_TEMPERATURE: z
@@ -55,9 +54,6 @@ export const loadEnv = (source: Record<string, string | undefined> = process.env
   const env = schema.parse(source);
   if (env.DEV_AUTH_ENABLED && env.NODE_ENV === 'production') {
     throw new Error('DEV_AUTH_ENABLED=true is refused when NODE_ENV=production');
-  }
-  if (env.PROMPT_SET !== 'v2' && env.MODEL_MODE === 'replay') {
-    throw new Error('PROMPT_SET=v3 needs MODEL_MODE=gateway (replay recordings exist for v2 only)');
   }
   return env;
 };

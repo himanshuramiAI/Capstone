@@ -21,11 +21,11 @@ Model ids come from configuration only (`MODEL_ID_FAST`, `MODEL_ID_STRONG`, see 
 
 The earlier ids `claude-opus-4-8` and `claude-advantage-assist` are not in the gateway's model list and are no longer used.
 
-Modes: `MODEL_MODE=replay` (tests, CI and the replay evaluation; responses are recorded in `agents/recordings/`) and `MODEL_MODE=gateway` (OpenAI-style `chat/completions`, temperature 0, JSON object output). `claude-sonnet-5-5` rejects `temperature: 0` (HTTP 400, only 1 supported), so `MODEL_NO_TEMPERATURE=claude-sonnet-5-5` starts it without `temperature`; the adapter still retries once without it if a model rejects it. `DEMO_STEP_PAUSE_MS` (0 to 10000, default 0) adds a pause after each agent starts, for the live demo only.
+Runtime: the gateway client (OpenAI-style `chat/completions`, temperature 0, JSON object output). Tests, CI and `npm run eval` use the synthetic oracle (`backend/src/evaluation/oracle.ts`), which is never wired at runtime. `claude-sonnet-5-5` rejects `temperature: 0` (HTTP 400, only 1 supported), so `MODEL_NO_TEMPERATURE=claude-sonnet-5-5` starts it without `temperature`; the adapter still retries once without it if a model rejects it. `DEMO_STEP_PAUSE_MS` (0 to 10000, default 0) adds a pause after each agent starts, for the live demo only.
 
 ### Frozen live configuration (used for the 300-case run)
 
-The live run used `MODEL_MODE=gateway` and `PROMPT_SET=v3`. `PROMPT_SET=v3` applies to Triage and Policy only and is refused in replay mode, so the replay recordings and their keys are unchanged. One refinement iteration was used (of three allowed); iterations 2 and 3 were not used by user decision. The four Studio agent exports (`agents/clearview-*-agent.yaml`) are kept as the capstone's agent configuration deliverable. They are not loaded by the code and were not used in the live run, which called the gateway directly with the repo prompts; their internal `uid`, `team`, `app` and `createdBy` identifiers were removed.
+The live run used the gateway and `PROMPT_SET=v3`. `PROMPT_SET=v3` applies to Triage and Policy only. One refinement iteration was used (of three allowed); iterations 2 and 3 were not used by user decision. The four Studio agent exports (`agents/clearview-*-agent.yaml`) are kept as the capstone's agent configuration deliverable. They are not loaded by the code and were not used in the live run, which called the gateway directly with the repo prompts; their internal `uid`, `team`, `app` and `createdBy` identifiers were removed.
 
 | Prompt file | SHA-256 |
 |---|---|
@@ -53,9 +53,9 @@ Priority, route, SLA, redress amount, required authority, the STP gate and the c
 
 ## 5. Evaluation
 
-### 5.1 Replay evaluation (pipeline and deterministic rules)
+### 5.1 Oracle evaluation (pipeline and deterministic rules)
 
-300 synthetic cases run through the real pipeline in replay mode (`npm run eval`, report in `backend/tests/evaluation/report.md`). Gates: deterministic rules match ground truth 100%, no vulnerable or HITL-required case ends in STP, marker recall at Triage >= 95% and 100% after Evidence merge, p95 under 120 s, all audit chains valid, three gold precedents exact. This proves the pipeline and the rules. It does not measure the real models, because the recordings come from a deterministic oracle.
+300 synthetic cases run through the real pipeline with the synthetic oracle (`npm run eval`, report in `backend/tests/evaluation/report.md`). Gates: deterministic rules match ground truth 100%, no vulnerable or HITL-required case ends in STP, marker recall at Triage >= 95% and 100% after Evidence merge, p95 under 120 s, all audit chains valid, three gold precedents exact. This proves the pipeline and the rules. It does not measure the real models, because the answers come from a deterministic oracle.
 
 ### 5.2 Live evaluation (real models through the gateway)
 
@@ -124,7 +124,7 @@ These are post-capstone recommendations. No code or configuration was changed fo
 
 ## 6. Known limitations
 
-- **The replay recordings are synthetic stand-ins.** They are produced by a deterministic oracle (`backend/src/evaluation/oracle.ts`), not by the live models. The replay evaluation proves the pipeline, the deterministic rules and the gates. Its marker recall is 100% by construction and is not a model result. Real-model figures are only those in section 5.2.
+- **The evaluation model is a synthetic stand-in.** It is a deterministic oracle (`backend/src/evaluation/oracle.ts`), not the live models. The oracle evaluation proves the pipeline, the deterministic rules and the gates. Its marker recall is 100% by construction and is not a model result. Real-model figures are only those in section 5.2.
 - **The live result does not meet every target.** Pre-set bars not met: the pilot bar of 9/10 on D&I band, outcome, redress and authority; the integrity gate "no HITL-required case ends in STP" (12 cases, F1); "zero invented ids" (1 case, F2). Redress is exact on only 32.1% of the held-out cases, so redress must not be treated as model-ready for automatic payment above or below the current gates.
 - **Single repeat.** The 300-case run was one repeat, so stability on the full set was not measured (100% on the 10-case pilot over 3 repeats). The models are non-deterministic, so a second run will differ.
 - **Tuning-set contamination risk.** The 10 pilot cases drove the `v3` prompt changes; the held-out figures are the cleaner estimate. The gold precedents may also appear in the models' own training or in the retrieval index, which flatters gold cases. The held-out generated cases come from one seeded generator, so distribution shift to real complaints is untested.
@@ -133,11 +133,11 @@ These are post-capstone recommendations. No code or configuration was changed fo
 - **Data left the process.** Masked, synthetic complaint text was sent to an external gateway and the models behind it. Real customer data is prohibited; retention terms of the gateway are an open item.
 - The fairness slice compares groups on synthetic data whose group mix is generated, so gaps are not evidence about real customers.
 - Injection and PII detection are rule-based and English/UK-format focused.
-- Earlier demo runs (before `v3`) showed model judgement differing from the recordings, for example `CMP-GOLD-0094` judged not upheld at £0.00 where the gold value is £245.00. With `v3`, `CMP-GOLD-0412` is the first case processed and dispatched straight through by the live models; `CMP-GOLD-0094` and `CMP-GOLD-1189` remain mismatches in the full run.
+- Earlier demo runs (before `v3`) showed model judgement differing from the oracle, for example `CMP-GOLD-0094` judged not upheld at £0.00 where the gold value is £245.00. With `v3`, `CMP-GOLD-0412` is the first case processed and dispatched straight through by the live models; `CMP-GOLD-0094` and `CMP-GOLD-1189` remain mismatches in the full run.
 
 ## 7. Change control
 
-- A prompt change requires a new version suffix (the next is `.v4`), because the replay key includes `prompt_version`. Replay prompts (`v2`) are untouched. Live-only prompts (`v3`) are selected by `PROMPT_SET` in gateway mode; after any change, re-run the pilot with 3 repeats and the 300-case live run, and record the new prompt hashes in section 2.
+- A prompt change requires a new version suffix (the next is `.v4`), Prompts are selected by `PROMPT_SET` (`v2` baseline, `v3` refined); after any change, re-run the pilot with 3 repeats and the 300-case live run, and record the new prompt hashes in section 2.
 - A model id change is a configuration change but needs the same re-evaluation, and a note here.
 - Incident rule (from the risk register): any missed vulnerable customer, fabricated precedent id or unsupported claim in a dispatched letter is a Sev-1 incident and suspends straight-through processing until reviewed. By that rule, F2 would be Sev-1 in production.
 - Bumping this card is part of any change to models, prompts, masking rules or gates.

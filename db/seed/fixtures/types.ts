@@ -83,7 +83,7 @@ export interface VerintTranscript {
   recording_ref: string;
 }
 
-/** What the synthetic model oracle will say for this case (recorded into agents/recordings/). */
+/** What the synthetic model oracle will say for this case (used by tests and `npm run eval`). */
 export interface ModelPlan {
   triage: {
     issue_category: IssueCategory;

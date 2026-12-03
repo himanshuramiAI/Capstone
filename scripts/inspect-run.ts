@@ -2,7 +2,7 @@ import { runPipeline } from '../backend/src/orchestrator/pipeline.ts';
 import { allCases } from '@clearview/db/fixtures';
 import { startStack } from '../backend/tests/helpers/stack.ts';
 
-const s = await startStack({ faultsEnabled: true, model: 'replay' });
+const s = await startStack({ faultsEnabled: true });
 try {
   for (const c of allCases()) {
     const r = await runPipeline(s.deps, c.complaint_id);

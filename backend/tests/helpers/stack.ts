@@ -1,8 +1,7 @@
-// In-process stack for integration tests and the recordings generator: PGlite (roles via SET ROLE), the four mock bank
+// In-process stack for integration tests and the evaluation scripts: PGlite (roles via SET ROLE), the four mock bank
 // APIs, the four MCP servers over real HTTP on 127.0.0.1, and the orchestrator. Nothing here is used at runtime.
-import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
-import { ReplayModelClient, type ModelClient } from '@clearview/agents';
+import type { ModelClient } from '@clearview/agents';
 import { ANCHOR, BANK_HOLIDAYS_2026, allCases, type SeedCase } from '@clearview/db/fixtures';
 import { FixedClock } from '@clearview/shared';
 import { mcpAuditPort, mcpNotify, mcpToolPort, restPort, type McpUrls } from '../../src/adapters/clients.ts';
@@ -24,9 +23,8 @@ export const MOCK_TOKEN = 'mock-service-token-0123456789';
 
 export interface StackOptions {
   cases?: readonly SeedCase[];
-  /** 'replay' reads agents/recordings; 'oracle' answers from the seeded plan (used only to generate recordings). */
-  model?: 'replay' | 'oracle' | ModelClient;
-  recordingsDir?: string;
+  /** Defaults to the synthetic oracle (answers from the seeded plan). Pass a ModelClient to stub or wrap it. */
+  model?: ModelClient;
   notifyFailureRate?: number;
   faultsEnabled?: boolean;
   /** Simulated mock bank latency range in ms (default 0). */
@@ -47,8 +45,6 @@ export interface Stack {
   urls: McpUrls;
   close: () => Promise<void>;
 }
-
-export const RECORDINGS_DIR = fileURLToPath(new URL('../../../agents/recordings/', import.meta.url));
 
 export const startStack = async (o: StackOptions = {}): Promise<Stack> => {
   const db = await newMigratedDb();
@@ -97,13 +93,7 @@ export const startStack = async (o: StackOptions = {}): Promise<Stack> => {
 
   const url = (p: number): string => `http://127.0.0.1:${p}/mcp`;
   const urls: McpUrls = { T01: url(t01.port), T02: url(t02.port), T03: url(t03.port), T04: url(t04.port) };
-
-  const model: ModelClient =
-    typeof o.model === 'object'
-      ? o.model
-      : o.model === 'oracle'
-        ? new OracleModelClient()
-        : new ReplayModelClient(o.recordingsDir ?? RECORDINGS_DIR);
+  const model: ModelClient = o.model ?? new OracleModelClient();
 
   const inner = mcpAuditPort(urls, MCP_TOKEN);
   const deps: OrchestratorDeps = {

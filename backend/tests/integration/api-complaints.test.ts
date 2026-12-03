@@ -1,4 +1,4 @@
-// T067 / T079 / T087: intake, batch and case-detail routes over the real pipeline (replay mode).
+// T067 / T079 / T087: intake, batch and case-detail routes over the real pipeline (synthetic oracle model).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildServer } from '../../src/api/server.ts';
 import { wireApi } from '../../src/api/wire.ts';
@@ -77,7 +77,7 @@ describe('intake and detail routes', () => {
     expect(complaint_id).toMatch(/^CMP-[0-9a-f-]{36}$/);
     await api.idle();
     const row = (await stack.db.query<{ status: string }>('SELECT status FROM complaints WHERE complaint_id = $1', [complaint_id])).rows[0]!;
-    // No recording exists for a free-form complaint id, so the replay adapter cannot answer: the case fails safe into HITL.
+    // The oracle has no plan for a free-form complaint id, so it cannot answer: the case fails safe into HITL.
     expect(['HITL_PENDING', 'DISPATCHED']).toContain(row.status);
   });
 

@@ -1,23 +1,17 @@
-// Test double for re-triage runs. A re-triage changes the AGT-01 recording key (`retriage: true`), and no recording exists for
-// it, so this adapter answers the re-run from the original recording and remembers the prompts it was given.
-import {
-  ReplayModelClient,
-  type CompleteRequest,
-  type CompleteResult,
-  type ModelClient,
-} from '@clearview/agents';
-import { RECORDINGS_DIR } from './stack.ts';
+// Test double for re-triage runs: delegates to the synthetic oracle and remembers the Triage prompts it was given for
+// re-triage runs, so tests can check the reviewer's hint reached the model.
+import type { CompleteRequest, CompleteResult, ModelClient } from '@clearview/agents';
+import { OracleModelClient } from '../../src/evaluation/oracle.ts';
 
 export class RetriageAwareModel implements ModelClient {
   readonly retriagePrompts: string[] = [];
-  private readonly replay = new ReplayModelClient(RECORDINGS_DIR);
+  private readonly oracle = new OracleModelClient();
 
   async complete<T>(req: CompleteRequest<T>): Promise<CompleteResult<T>> {
     const input = req.input as Record<string, unknown>;
     if (req.agent_id === 'AGT-01' && input.retriage === true) {
       this.retriagePrompts.push(req.system_prompt ?? '');
-      return this.replay.complete({ ...req, input: { ...input, retriage: false } });
     }
-    return this.replay.complete(req);
+    return this.oracle.complete(req);
   }
 }

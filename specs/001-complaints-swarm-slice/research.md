@@ -50,9 +50,9 @@ All Technical Context unknowns are resolved below. Package versions were checked
 - **Rationale**: Keeps the broker reproducible and offline, which the evaluation requires; real Context Studio can replace it behind the same interface.
 - **Alternatives considered**: pgvector (adds an extension to the Red Hat Postgres image); calling a hosted embedding model (non-deterministic, needs network).
 
-## 8. Model access and replay
+## 8. Model access
 
-- **Decision**: `ModelClient` port: `complete({agent_id, prompt_version, input, schema}) -> parsed output`. Adapters: `GatewayModelClient` (HTTPS, TLS 1.2+, explicit timeout, token from env, model ids from config) and `ReplayModelClient` (reads `agents/recordings/<sha256(agent|prompt_version|canonical input)>.json`; a miss fails the test, never calls out). A `record` mode writes recordings when a gateway is available. Model outputs are validated with zod before use; invalid output counts as an agent failure.
+- **Decision**: `ModelClient` port: `complete({agent_id, prompt_version, input, schema}) -> parsed output`. Runtime adapter: `GatewayModelClient` (HTTPS, TLS 1.2+, explicit timeout, token from env, model ids from config). Tests and the evaluation suite use the test-only `OracleModelClient` (`backend/src/evaluation/oracle.ts`), which answers from each seeded case plan and is never wired at runtime. Model outputs are validated with zod before use; invalid output counts as an agent failure.
 - **Rationale**: Constitution VI and FR-038; keeps the 300-case suite deterministic.
 - **Alternatives considered**: Direct vendor SDK calls (couples to an unconfirmed gateway protocol).
 - **Resolved**: `claude-opus-4-8` and `claude-advantage-assist` are not in the gateway's model list. The gateway speaks OpenAI-style `chat/completions` and lists `gemini-3.7-flash` and `claude-sonnet-5-5`, now used as fast and strong ids (`user-decided`). A live chat-completion call has not yet been run.
@@ -90,7 +90,7 @@ All Technical Context unknowns are resolved below. Package versions were checked
 
 ## 14. Testing strategy
 
-- **Decision**: Vitest 5 projects: `unit` (domain, no I/O), `contract` (OpenAPI, MCP, mock APIs), `integration` (Postgres from compose), `evaluation` (300 cases, replay). Required named tests: BR-04 boundaries, gold precedents, MCP-T01 write attempt denied, audit tamper detection (alter, delete, reorder), authority refusal, 20-character justification, third re-triage refused, VULN-12 push suppression, idempotent dispatch. Frontend component tests with Testing Library and jsdom; three Playwright journeys (STP case, vulnerable case approval by Team Lead, refused approval by Analyst).
+- **Decision**: Vitest 5 projects: `unit` (domain, no I/O), `contract` (OpenAPI, MCP, mock APIs), `integration` (Postgres from compose), `evaluation` (300 cases, synthetic oracle). Required named tests: BR-04 boundaries, gold precedents, MCP-T01 write attempt denied, audit tamper detection (alter, delete, reorder), authority refusal, 20-character justification, third re-triage refused, VULN-12 push suppression, idempotent dispatch. Frontend component tests with Testing Library and jsdom; three Playwright journeys (STP case, vulnerable case approval by Team Lead, refused approval by Analyst).
 - **Rationale**: Constitution V.
 - **Alternatives considered**: Jest (slower with ESM and TypeScript); Cypress (heavier than Playwright for three journeys).
 

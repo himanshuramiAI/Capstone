@@ -6,7 +6,7 @@ Status: draft for Model Risk and Compliance review. All data is synthetic. This 
 
 | Question | Answer |
 |---|---|
-| Was every case run through the real models? | Yes: 300 of 300, one repeat, `MODEL_MODE=gateway`, `PROMPT_SET=v3`. Pilot: 10 cases x 3 repeats. |
+| Was every case run through the real models? | Yes: 300 of 300, one repeat, live gateway, `PROMPT_SET=v3`. Pilot: 10 cases x 3 repeats. |
 | Did any vulnerable or hard-stop case reach straight-through processing (STP)? | No (0 of 300). |
 | Did every integrity gate pass? | **No.** 12 cases the seed marks as needing human review ended in STP (finding F1). |
 | Were there invented facts? | 1 of 3,530 claims (0.03%): one precedent id in free text (F2). Within the 2% target, not within "zero invented ids". |
@@ -25,7 +25,7 @@ The run was not repeated or patched after the findings, by user decision. The th
 | Base commit | `536a3f3f` plus the uncommitted working tree |
 | Refinement iterations | 1 of 3 used; stopped by user decision |
 | Studio agents (`agents/clearview-*-agent.yaml`) | not edited |
-| Replay prompts and recordings | untouched; `PROMPT_SET=v3` is refused in replay mode |
+| Baseline prompts (`v2`) | untouched; `PROMPT_SET` selects `v2` or `v3` |
 | Business-rule change | BR-08 cap precedent selection, `[inferred]`, user decision (`process-studio/business-rules.md`) |
 
 A change to a model id, prompt, masking rule or gate needs a new prompt version, a 3-repeat pilot and a full live run, and a note in the model card. The agent version is recorded in every audit event (`model_id`, `prompt_version`).
@@ -102,4 +102,4 @@ Residual risk even with all three: F4 (accuracy) is not addressed. Redress and o
 | Model card | `docs/model-card.md` |
 | Business rules including the BR-08 `[inferred]` change | `process-studio/business-rules.md` |
 | Open items | `OPEN-ITEMS.md` |
-| Replay evaluation (pipeline and rules, not model quality) | `npm run eval`, `backend/tests/evaluation/report.md` |
+| Oracle evaluation (pipeline and rules, not model quality) | `npm run eval`, `backend/tests/evaluation/report.md` |

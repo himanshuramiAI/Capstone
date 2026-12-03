@@ -1,4 +1,4 @@
-// T081: reviewer routes against contracts/backend-api.openapi.yaml (status codes, bodies and generic errors), replay mode.
+// T081: reviewer routes against contracts/backend-api.openapi.yaml (status codes, bodies and generic errors), synthetic oracle model.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { signToken } from '../../src/api/auth.ts';
 import { buildServer } from '../../src/api/server.ts';
